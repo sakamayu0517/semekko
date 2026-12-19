@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>攻めっこ</title>
+<meta name="claude:search" content="攻めっこは、動物と想像上の生き物を出して、もやの城を攻めるブラウザゲームです。ホーム、ステージ、ガチャ、なかま図鑑、たいせん、イベント、あそびかたの8つの窓が1つのロビー画面から開き、バトル画面があります。無限に続くステージ、主役のカワセミとカワウソたち16ひきのなかまと、きのみで回すガチャ限定の幻獣12ひき（だいち・うみ・そらの3種類のガチャ）、りく・みず・そらの相性、攻め玉で上限なく続くレベルアップと進化、チームコードを送り合う対戦、毎日のプレゼント、ガチャチケット、クリスマスや入学式など季節のイベント、バトル中のげんきアップつき。黄色と赤のポップな見た目の、横から攻めるタワーオフェンス型ゲーム。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* きいろ=地の色 / あか=攻める色(はちまき・ボタン) / みずいろ=ささえの色 */
+:root{color-scheme:light;--sun:#ffd43b;--ink:#2b1a3d;--red:#e8294a;--aqua:#12a5bd;--white:#fff;--soft:#fff3c4;--pop:"Mochiy Pop One","Zen Maru Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--sun);color:var(--ink);font:700 16px/1.65 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--pop);font-weight:400;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+h2{font-size:clamp(28px,5vw,42px)}h3{font-size:20px}
+button,.btn{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);border-radius:14px;min-height:44px;padding:6px 16px;background:var(--white);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+.go{background:var(--red);color:#fff;font-family:var(--pop);font-weight:400;font-size:22px;padding:12px 30px;border-radius:18px;box-shadow:0 6px 0 var(--ink)}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:4px solid var(--aqua);outline-offset:3px}
+.in{max-width:1180px;margin:auto;padding:0 clamp(16px,4vw,44px)}
+.view{display:none}.view.on{display:block}
+svg{display:block}
+.tag{display:inline-block;border-radius:99px;padding:1px 12px;color:#fff;font-size:14px}
+.riku{background:#a8500c}.mizu{background:#0b6f9c}.sora{background:#6a45c9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--white);border-bottom:3px solid var(--ink)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding-block:6px}
+header .logo{font:400 24px var(--pop);color:var(--red);text-decoration:none;margin-right:auto;min-height:44px;display:flex;align-items:center}
+nav{display:flex}
+nav a{color:var(--ink);text-decoration:none;min-height:44px;padding:0 11px;display:flex;align-items:center;border-radius:12px;font-size:15px;white-space:nowrap}
+nav a[aria-current]{background:var(--sun)}
+#nuts{display:flex;align-items:center;gap:6px;font-size:16px}
+#nuts{white-space:nowrap}#nuts svg{width:24px;flex:none}
+@media(max-width:560px){header nav{order:3;width:100%;justify-content:space-between}nav a{padding:0 6px;font-size:14px}nav a[href='#home']{display:none}nav a[href='#howto'] span{display:none}nav a[href='#howto']::after{content:'？'}}
+#nev{position:relative}#nev.dot::before{content:'';position:absolute;right:1px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #fff}
+@media(max-width:860px) and (min-width:561px){header .in{gap:0 6px}nav a{padding:0 7px;font-size:14px}}
+</style>
+<header id="top"><div class="in">
+  <a class="logo" href="#home">攻めっこ</a>
+  
+  <span id="nuts" aria-label="もっている きのみと 攻め玉と チケット"></span>
+</div></header>
+
+<style>
+#v-home.view{display:block}
+#hub{--btm:64px;position:relative;height:calc(100vh - 59px);height:calc(100dvh - 59px);min-height:310px;overflow:hidden;background:var(--sun);display:grid;grid-template-columns:clamp(150px,21vw,230px) minmax(0,1fr) clamp(150px,21vw,230px);grid-template-rows:auto minmax(0,1fr) auto;gap:6px 14px;padding:14px clamp(10px,2vw,26px) 18px}
+#scene{position:absolute;inset:0;width:100%;height:calc(100% - var(--btm))}
+#hub>:not(#scene){position:relative}
+#title{grid-area:1/2;text-align:center}
+#title h1{white-space:nowrap;font-size:min(13vw,17vh,112px);line-height:1;color:var(--red);-webkit-text-stroke:clamp(8px,1.5vw,14px) #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 0 var(--ink))}
+#say{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:5px 18px;margin-top:8px;font-size:16px;line-height:1.45;min-height:0;cursor:pointer}
+#hl,#hr{grid-row:1/4;display:grid;gap:10px;align-content:center}#hl{grid-column:1}#hr{grid-column:3}
+.tile{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;justify-content:stretch;text-align:left;min-height:84px;padding:6px 10px;border-radius:20px;background:#fff;box-shadow:0 5px 0 var(--ink);font:400 18px/1.25 var(--pop);color:var(--ink);text-decoration:none;align-items:center;border:3px solid var(--ink)}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.tile svg{width:100%!important}.tile small{display:block;font:700 13px/1.35 "Zen Maru Gothic",sans-serif}
+.tile.new::after{content:'！';position:absolute;right:-8px;top:-10px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;border:3px solid #fff;display:grid;place-items:center;font-size:16px}
+#play{grid-area:3/2;justify-self:center;font-size:clamp(20px,3vw,30px);padding:12px 38px;border-radius:24px;flex-direction:column;gap:0;line-height:1.3}#play small{font:700 14px/1.3 "Zen Maru Gothic",sans-serif}
+.main{cursor:pointer}.main.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-46px) rotate(-5deg)}}
+.bob{animation:bob .9s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-9px)}}
+.fall{animation:fall linear infinite}@keyframes fall{from{transform:translate(0,-60px)}to{transform:translate(-50px,720px)}}
+.ev .page>h2,.ev .lead,.ev #now span,.ev #rule,.ev .page>p{-webkit-text-stroke:6px #fffffff0;paint-order:stroke fill}
+/* たて画面の スマホ：下に 4つずつ ならべる */
+@media(max-width:900px) and (min-height:480px){#hl .tile{grid-row:4}#hr .tile{grid-row:5}#hub{--btm:262px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:8px 7px;padding:12px 10px 14px}#title{grid-area:1/1/2/5}#play{grid-area:3/1/4/5;margin-bottom:8px}#hl,#hr{display:contents}
+.tile{grid-template-columns:minmax(0,1fr);gap:1px;text-align:center;font-size:13px;padding:4px 2px 5px;min-height:84px;border-radius:16px;align-content:center;box-shadow:0 4px 0 var(--ink)}.tile svg{width:42px!important;margin:auto}.tile small{display:none}.tile.new::after{right:-3px;top:-8px;width:24px;height:24px;font-size:13px}}
+/* ひくい 横画面 */
+@media(max-height:479px){#hub{--btm:30px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-columns:150px minmax(0,1fr) 150px;padding:6px 10px 10px}.tile{min-height:56px;font-size:14px;grid-template-columns:40px minmax(0,1fr);padding:2px 8px;border-radius:14px;box-shadow:0 3px 0 var(--ink)}.tile small{display:none}#hl,#hr{gap:7px}#play{padding:5px 26px;font-size:19px}#say{font-size:14px;padding:2px 12px;margin-top:3px}header .in{padding-block:0!important}}
+/* 窓：ロビーの 上に ひらく */
+.view:not(#v-home).on{position:fixed;z-index:4;inset:74px max(16px,calc(50vw - 560px)) 16px;overflow:auto;background:var(--pbg,var(--sun));border:4px solid var(--ink);border-radius:26px;box-shadow:0 0 0 100vmax #2b1a3d99;overscroll-behavior:contain}
+#close{display:none;position:fixed;z-index:4;top:84px;right:max(28px,calc(50vw - 548px));width:52px;height:52px;padding:0;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 3px var(--ink)}
+.open #hub{pointer-events:none}.open #close{display:inline-flex}.open{overflow:hidden}
+.view:not(#v-home) .page{padding-top:26px}.view:not(#v-home) .page>h2:first-child{padding-right:64px}#gate{padding-top:74px!important}#evbox{border-top:0!important;padding-top:66px!important}
+@media(max-width:700px){.view:not(#v-home).on{inset:64px 6px 6px;border-radius:20px}#close{top:72px;right:16px;width:46px;height:46px}}
+@media(max-height:479px){.view:not(#v-home).on{inset:6px 10px}#close{top:12px;right:22px}}
+</style>
+<main>
+<section class="view" id="v-home"><div id="hub">
+  <svg id="scene" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMax slice" role="img" aria-label="はちまきを した カワセミと カワウソが、もやの城へ 攻めていく ようす"></svg>
+  <div id="title"><h1>攻めっこ</h1><button id="say" aria-live="polite"></button></div>
+  <div id="hl"></div><div id="hr"></div>
+  <button class="go" id="play"></button>
+</div></section>
+
+<style>
+.dark{background:radial-gradient(ellipse at 50% 40%,#5d2a6e,#2b1238 55%,#190a22);color:#fff}
+.dark .go{box-shadow:0 6px 0 #000}
+#gate{position:relative;overflow:hidden;border-bottom:3px solid var(--ink);text-align:center;padding:clamp(22px,3vw,40px) 16px 34px}
+#gtabs{display:flex;justify-content:center;gap:8px;margin-bottom:20px;position:relative;z-index:2}
+#gtabs button{flex:1 1 0;min-width:92px;max-width:170px;padding:4px 6px;flex-direction:column;gap:0;font-size:15px;line-height:1.3;background:#ffffff1f;color:#fff;border-color:#ffffff80;white-space:nowrap}
+#gtabs svg{width:62px}#gtabs button[aria-selected=true]{background:#fff;color:var(--ink);border-color:#fff}
+.dark.all{background:radial-gradient(ellipse at 50% 45%,#e8a02a,#a3182f 45%,#3c0614)}#gtabs{flex-wrap:wrap}#gtabs [data-g=all]{flex:1 1 100%;max-width:540px;background:linear-gradient(90deg,#c2203a,#e8a02a);color:#fff;border-color:#fff}#gtabs [data-g=all][aria-selected=true]{box-shadow:0 0 0 4px #fff8}
+.rr.EV{background:linear-gradient(90deg,#0f7a5a,#1c6ab0)}#show .all .EV{border-color:#5ae0c0;background:#1f9a7a55}.odds .sEV{grid-column:1/-1}.odds .sEV .m,.odds .all6 .m{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:760px){.odds .sEV .m,.odds .all6 .m{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dark.riku{background:radial-gradient(ellipse at 50% 45%,#b0562a,#5a2012 55%,#2a0c08)}.dark.mizu{background:radial-gradient(ellipse at 50% 45%,#1b7fae,#0c3a66 55%,#061a36)}.dark.sora{background:radial-gradient(ellipse at 50% 45%,#7a55c8,#38207a 55%,#170b3a)}
+#gate h2{font-size:clamp(30px,6vw,52px)}
+#trio{position:relative;width:min(100%,900px);margin:clamp(36px,7vw,84px) auto 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+#trio>svg:not(.ring){width:100%;position:relative}#trio>svg:nth-child(3){transform:scale(1.28);transform-origin:50% 90%;z-index:1}
+.ring{position:absolute;left:50%;top:50%;width:min(92vw,560px);aspect-ratio:1;translate:-50% -50%;opacity:.5;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px;position:relative}
+.pulls button{flex-direction:column;gap:0;color:var(--ink);padding:8px 22px;min-width:172px;font:400 20px/1.4 var(--pop);border-color:#000;box-shadow:0 5px 0 #000}
+.pulls button:nth-child(2){background:var(--sun)}#gt,#gt10{background:#8fe6f2}.pulls button[hidden]{display:none}.pulls span{font:700 15px/1.5 "Zen Maru Gothic",sans-serif}
+#gmsg{margin-top:14px;position:relative}
+.odds{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.odds{grid-template-columns:minmax(0,1fr)}}
+.odds section{border:3px solid var(--ink);border-radius:22px;padding:14px 16px;background:#fff}
+.odds h3{display:flex;justify-content:space-between;align-items:baseline}.odds h3 b{font-weight:400;font-size:28px}
+.odds .m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;line-height:1.35;margin-top:8px}
+.odds .m svg{width:100%;background:#3a1a4a;border-radius:12px}
+.odds .m .no svg{background:none;filter:brightness(0);opacity:.35}.odds .sN{grid-column:1/-1}.odds .sN .m{grid-template-columns:repeat(5,minmax(0,1fr))}.odds .sN .m svg{background:var(--soft)}
+@media(max-width:760px){.odds .sN .m{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rr{display:inline-block;border-radius:99px;padding:1px 12px;font-size:14px;color:#fff;background:#4d6580}.rr.N{background:#1f7a5c}.rr.SR{background:#9a2fb0}.rr.SSR{background:linear-gradient(90deg,#d11a3c,#c2570a)}
+.card.g{background:radial-gradient(circle at 50% 24%,#6a3580,#2b1238 70%);color:#fff}
+.card.g .hd{grid-template-columns:minmax(0,1fr);text-align:center}.card.g .hd svg{width:min(100%,230px);margin:auto}
+.card.g .bar i{background:#ffffff26}.card.g button{color:var(--ink)}.card.g.lk svg{filter:brightness(0) invert(.75);opacity:.35}
+#show{position:fixed;inset:0;z-index:8;display:none;place-items:center;overflow:auto;padding:14px;text-align:center;cursor:pointer}
+#show.on{display:grid}#show h2,#show p,#gmsg{text-wrap:balance}
+#show .orb{width:120px;height:120px;border-radius:50%;margin:auto;position:relative;background:radial-gradient(circle at 35% 30%,#fff,#9fc6ff 35%,#34609a);box-shadow:0 0 60px 20px #7fb4ff88;animation:orb 1.25s ease-in both}
+#show.SR .orb{background:radial-gradient(circle at 35% 30%,#fff,#f09bff 35%,#8a1fb0);box-shadow:0 0 70px 26px #d665ff99}
+#show.SSR .orb{background:radial-gradient(circle at 35% 30%,#fff,#ffe27a 30%,#ff5a2a 70%,#b0122f);box-shadow:0 0 90px 40px #ffb040bb}
+@keyframes orb{0%{transform:translateY(-60vh) scale(.4)}45%{transform:none}60%{transform:translateX(-9px)}68%{transform:translateX(9px)}76%{transform:translateX(-9px)}84%{transform:translateX(9px)}100%{transform:scale(1.5)}}
+#show .rev{position:relative;width:min(100%,620px)}
+#show .rev>svg{width:min(100%,58vh,560px);margin:auto;position:relative;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2);filter:brightness(6)}}
+#show .rays{position:absolute;left:50%;top:38%;width:190vmax;height:190vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffffff1f 0 9deg,#0000 9deg 20deg);animation:spin 50s linear infinite;-webkit-mask:radial-gradient(circle,#000,#0000 55%);mask:radial-gradient(circle,#000,#0000 55%);pointer-events:none}
+#show.SSR .rays{background:repeating-conic-gradient(#ffc24d66 0 9deg,#0000 9deg 20deg)}#show.SR .rays{background:repeating-conic-gradient(#e08aff4d 0 9deg,#0000 9deg 20deg)}
+#show h2{font-size:clamp(34px,8vw,60px);margin:4px 0}
+#show .skip{position:fixed;right:14px;top:14px;color:var(--ink)}
+#show .all{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(94vw,860px);margin:16px auto;font-size:13px;line-height:1.35;position:relative}
+#show .all>div{background:#ffffff1c;border:2px solid #ffffff40;border-radius:14px;padding:4px 3px 8px}#show .all .SSR{border-color:#ffc24d;background:#ff8a2a40}#show .all .SR{border-color:#dd86ff;background:#b04ad040}
+#show .all svg{width:100%}
+@media(max-width:560px){#show .all{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="view" id="v-gacha">
+  <div class="dark" id="gate"><div id="gtabs" role="tablist" aria-label="ガチャの しゅるい"></div><h2 id="gname"></h2><p id="gdesc"></p>
+    <div id="trio"></div>
+    <div class="pulls"><button id="g1"></button><button id="g10"></button><button id="gt"></button><button id="gt10"></button></div><p id="gmsg" role="status"></p></div>
+  <div class="in page"><h2>でてくる なかまと かくりつ</h2><p class="lead">ガチャごとに でる なかまが ちがうよ。かぶりも あって、おなじ なかまが でたら、その子の レベルが 1 あがる。レベル20いじょうの 子なら 攻め玉 1こに かわるよ。</p><div class="odds" id="odds"></div></div>
+</section>
+
+<style>
+.page{padding-block:clamp(24px,4vw,48px) 60px}
+.lead{margin:8px 0 22px;max-width:44em}
+#now{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:26px}#prev{margin-bottom:16px}#prev[hidden]{display:none}
+#stagelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px;list-style:none;padding:0;margin:0}
+#stagelist button{display:block;width:100%;padding:0;text-align:left;overflow:hidden;border-radius:20px;background:#fff}
+#stagelist button:not(:disabled):hover{transform:translateY(-4px)}
+#stagelist svg{width:100%}#stagelist button:disabled{opacity:1;background:var(--soft)}#stagelist button:disabled>svg{filter:grayscale(.9);opacity:.5}
+#stagelist .tx{padding:10px 16px 14px;display:grid;gap:5px}
+#stagelist .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#stagelist .stars{white-space:nowrap;font-size:14px}#stagelist .stars svg{width:22px;display:inline-block;vertical-align:middle}
+</style>
+<section class="view" id="v-stages"><div class="in page">
+  <h2>どこを 攻める？</h2><p class="lead">ステージは どこまでも つづく！ 15、20、25…と 5つごとの ステージには ボスが 2ひき。どこまで いけるかな？</p>
+  <div id="now"></div><button id="prev">まえの ステージも 見る</button>
+  <ol id="stagelist"></ol><p class="lead" style="margin:18px 0 0">まだまだ つづく……</p>
+</div></section>
+
+<style>
+#team{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;background:var(--aqua);border:3px solid var(--ink);border-radius:22px;padding:12px;margin-bottom:28px}
+#team div{background:#fff;border-radius:14px;text-align:center;font-size:13px;padding:4px 2px 6px;min-height:74px;display:grid;place-items:center;line-height:1.3}
+#team svg{width:min(100%,92px)}
+#team .none{background:#ffffff55}
+@media(max-width:700px){#team{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:18px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px 16px 16px;display:grid;gap:10px;align-content:start}
+.card .hd{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center}
+.card .lock svg{filter:brightness(0);opacity:.28}
+.card p{font-size:15px;line-height:1.5}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;font-size:14px;line-height:1.5}
+.bar i{display:block;height:11px;border-radius:9px;background:var(--soft);overflow:hidden}.bar b{display:block;height:100%;background:var(--red);border-radius:9px}
+.acts{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}.acts button{font-size:14px;padding:4px 2px;line-height:1.3;white-space:nowrap;gap:4px}
+.acts .inn{background:var(--aqua);color:#08232b}
+.lv{background:var(--sun)}
+#note{min-height:1.7em;margin-bottom:8px}
+#reset{margin-top:32px;font-size:14px}
+</style>
+<section class="view" id="v-friends"><div class="in page">
+  <h2>なかま</h2><p class="lead">チームは 7ひきまで。きのみで つよくして、レベル5に なると しんかするよ！ レベル20からは「攻め玉」で げんかい とっぱ。どこまでも つよくなる！</p>
+  <div id="team" aria-label="いまの チーム"></div>
+  <p id="note" role="status"></p>
+  <div id="zukan"></div>
+  <button id="reset">さいしょから やりなおす</button>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin:22px 0 46px}
+.steps div{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:16px 20px 20px}
+.steps svg{width:130px;margin:0 auto 6px}
+.tri{background:var(--white);border-block:3px solid var(--ink);padding-block:clamp(28px,4vw,50px)}
+.tri .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 50px;align-items:center}
+#tri{width:100%;max-width:480px;margin:auto}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 40px;margin:20px 0 28px}
+kbd{font:700 14px "Zen Maru Gothic",sans-serif;background:#fff;border:2px solid var(--ink);border-radius:7px;padding:1px 8px;white-space:nowrap}
+</style>
+<section class="view" id="v-versus"><div class="in page">
+  <h2>たいせん</h2><p class="lead">じぶんの チームを コードにして、家族や 友だちに おくろう。もらった コードを 入れると、その チームと たたかえるよ。</p>
+  <div class="vs">
+    <section><h3>じぶんの コード</h3><label for="nick">ニックネーム（ほんとうの 名前は かかないでね）</label><input id="nick" maxlength="8" autocomplete="off" placeholder="れい：もりのくま">
+      <div class="mini" id="vmy"></div><output id="code"></output><button id="copy" class="lv">コードを コピー</button><p id="cmsg" role="status"></p></section>
+    <section><h3>あいての コード</h3><label for="paste">もらった コードを はりつける</label><textarea id="paste" rows="3" autocomplete="off" placeholder="SMK…"></textarea><button id="addr" class="lv">あいてを とうろく</button><p id="amsg" role="status"></p></section>
+  </div>
+  <h2>だれと たたかう？</h2>
+  <fieldset id="rule"><legend>ルール</legend><label><input type="radio" name="rule" id="r-even" value="even" checked> レベルを そろえる（ぜんいん レベル20）</label><label><input type="radio" name="rule" id="r-real" value="real"> いまの レベルの まま</label></fieldset>
+  <div id="rivals"></div>
+</div></section>
+
+<style>
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-bottom:40px}
+.vs section{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.vs label{font-size:14px}.vs input,.vs textarea{font:inherit;color:var(--ink);background:var(--soft);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;width:100%;resize:vertical}
+#code{font:700 15px/1.5 ui-monospace,monospace;background:var(--soft);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.vs p:empty{display:none}
+.mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;line-height:1.3}.mini svg{width:100%}
+#rule{border:0;padding:0;margin:10px 0 16px;display:flex;flex-wrap:wrap;gap:4px 24px}#rule legend{float:left;margin-right:20px;line-height:44px}#rule label{display:flex;align-items:center;gap:8px;min-height:44px}#rule input{width:22px;height:22px;accent-color:var(--red)}
+#rivals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+#rivals>div{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px 16px;display:grid;gap:10px}
+#rivals .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#rivals .go{font-size:18px;padding:8px 24px;box-shadow:0 4px 0 var(--ink)}#rivals .del{font-size:14px;margin-left:auto}
+</style>
+<style>
+.news{background:var(--white);border-bottom:3px solid var(--ink);padding-block:20px}.news .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.news a{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;color:#fff;text-decoration:none;border:3px solid var(--ink);border-radius:20px;padding:10px 16px;min-height:104px}.news a h3{margin-bottom:2px}.news a:first-child{background:var(--aqua);color:#06222a}
+#evbox{color:#fff;border-block:3px solid var(--ink);padding-block:clamp(22px,4vw,46px)}
+#evbox .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px 44px;align-items:center}
+#evbox .art svg{width:min(100%,430px);margin:auto}#evbox .when{display:inline-block;background:#fff;color:var(--ink);border-radius:99px;padding:2px 14px;margin:10px 0}
+#evbox .acts2{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}#evbox .acts2 button{color:var(--ink)}#evbox .acts2 .go{color:#fff;font-size:19px}
+.track,.days{display:grid;gap:8px;list-style:none;margin:0;padding:0;text-align:center;font-size:14px;line-height:1.35;color:var(--ink)}
+.track{grid-template-columns:repeat(4,minmax(0,1fr))}.days{grid-template-columns:repeat(7,minmax(0,1fr));margin:18px 0}
+.track li,.days li{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 4px;display:grid;gap:4px;align-content:center;justify-items:center;min-height:84px}
+.track li.ok,.days li.ok{background:#e7dcc0;color:#5d5145}.track li.ok::after,.days li.ok::after{content:'もらった';font-size:13px}
+.days li.now{background:var(--red);color:#fff}
+@media(max-width:700px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px 18px;list-style:none;padding:0;margin:18px 0 0}
+#cal li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;line-height:1.4}#cal li.on{background:var(--ink);color:#fff}#cal small{font-size:14px}
+</style>
+<section class="view" id="v-event">
+  <div id="evbox"></div>
+  <div class="in page"><h2>1年の イベント</h2><ul id="cal"></ul></div>
+</section>
+<section class="view" id="v-daily"><div class="in page"><h2>まいにち プレゼント</h2><p class="lead" style="margin-bottom:0">1日 1かい もらえるよ。お休みしても、つぎは つづきから。</p><ol class="days" id="days"></ol><button class="go" id="dget"></button><p id="dmsg" role="status" style="margin:12px 0"></p></div>
+</section>
+
+<section class="view" id="v-howto">
+  <div class="in page" style="padding-bottom:0"><h2>あそびかた</h2><div class="steps" id="steps"></div></div>
+  <div class="tri"><div class="in"><div><h2>つよい あいて</h2><p class="lead" style="margin-bottom:0">やじるしの さきの あいてには、こうげきが 1.5ばい！ ぎゃくだと よわくなるから、てきの いろを よく見てね。</p></div>
+    <svg id="tri" viewBox="0 0 480 400" role="img" aria-label="りくは みずに つよい。みずは そらに つよい。そらは りくに つよい。"></svg></div></div>
+  <div class="in page"><h2>もっと つよくなる コツ</h2><div class="tips">
+    <p>はじめは やすい なかまで まもって、げんきが たまったら 大きい なかまを だそう。</p>
+    <p>とおくから 攻める なかまの まえに、じょうぶな なかまを おくと あんしん。</p>
+    <p>「せめろ！」は、なかまが たくさん いるときに おすと いちばん きく。</p>
+    <p>ほしは、クリアで 1つ。とりでを はんぶん いじょう まもると +1、はやく クリアすると もう +1。</p>
+    <p>きのみは、なかまを つよくするか、ガチャを まわすかに つかえる。まよったら はじめは つよくする ほうが あんしん。</p>
+    <p>「攻め玉」は、ステージ5から 先の クリアで もらえる。ボスの ステージなら たくさん！ レベル20を こえて つよくするのに つかうよ。</p>
+    <p>たたかいが ながく なりそうなら、はやめに「げんきアップ」。げんきが はやく たまり、たくさん ためられる。</p>
+    <p>せんじょうは よこに ながい。ゆびで ずらすと、とおくの ようすが 見えるよ。</p>
+    <p>「ガチャチケット」は、まいにち プレゼント・イベント・5つごとの ステージで もらえるよ。チケット 1まいで ガチャ 1かい。</p>
+    <p>「たいせん」は、コードを おくりあって あそぶよ。あいての チームは コンピューターが うごかすから、いつでも たたかえる。</p>
+    <p>パソコンなら <kbd>1</kbd>〜<kbd>7</kbd> で なかまを だす、<kbd>スペース</kbd> で「せめろ！」、<kbd>E</kbd> で げんきアップ、<kbd>P</kbd> で おやすみ。</p>
+  </div><a class="btn go" href="#stages">あそぶ</a></div>
+</section>
+</main>
+
+<style>
+#battle{position:fixed;inset:0;background:var(--ink);display:none;flex-direction:column;z-index:5;user-select:none;-webkit-user-select:none}
+#battle.on{display:flex}
+#field{flex:1;min-height:0;position:relative}
+#cv{touch-action:none;cursor:grab;position:absolute;inset:0;width:100%;height:100%}
+#hud{position:absolute;inset:0 0 auto;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:start}
+.hp{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:2px 9px 6px;font-size:13px;max-width:280px;width:100%}
+.hp:last-child{justify-self:end;text-align:right}
+.hp i{display:block;height:10px;border-radius:9px;background:#e6dfee;overflow:hidden}.hp b{display:block;height:100%;width:100%;background:var(--aqua)}.hp:last-child b{background:#7a3fb0;margin-left:auto}
+#ctl{display:flex;gap:5px}#ctl button{width:46px;padding:0;font-size:14px}
+#ctl svg{width:22px}
+#tray{background:var(--sun);border-top:3px solid var(--ink);padding:10px 12px max(12px,env(safe-area-inset-bottom))}
+#tray>div{max-width:980px;margin:auto}
+#row{display:flex;gap:8px;align-items:center;margin-bottom:9px!important}#upg{flex:none;background:var(--aqua);color:#08232b;font-size:14px;line-height:1.2;padding:2px 12px;min-width:132px}#upg.no{filter:grayscale(.8) brightness(.9)}
+#en{flex:1;position:relative;height:28px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+#en b{display:block;height:100%;background:#ff9f1c;width:0}#en span{position:absolute;inset:0;text-align:center;font-size:14px;line-height:22px}
+#cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+#cards button{position:relative;flex-direction:column;gap:0;padding:2px 2px 5px;overflow:hidden;line-height:1.2;font-size:clamp(13px,1.6vw,15px)}
+#cards svg{width:min(100%,74px)}
+#cards button.no{filter:grayscale(.9) brightness(.82)}
+#cards .cd{position:absolute;inset:auto 0 0;background:#2b1a3d88;height:0}
+#cards .nm{display:none}
+#cards #rush{background:var(--red);color:#fff;font:400 clamp(13px,2.4vw,20px)/1.2 var(--pop);justify-content:center;white-space:nowrap}
+#battle:not(.small) #cards .nm{display:block}
+#over{position:absolute;inset:0;background:#2b1a3dbb;display:none;place-items:center;padding:16px;z-index:6;overflow:auto}
+#over.on{display:grid}
+#box{background:#fff;border:4px solid var(--ink);border-radius:26px;padding:22px 24px 26px;max-width:430px;width:100%;text-align:center;display:grid;gap:12px;justify-items:center}
+#box h2{color:var(--red)}#box .new svg{width:140px;margin:auto}
+#box .r{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#box .stars{display:flex;gap:4px}#box .stars svg{width:52px}
+#stagelist .stars svg{display:inline-block;vertical-align:middle}
+/* スマホ：低い 横画面むけに 小さくする */
+.small #tray{padding:5px 8px max(5px,env(safe-area-inset-bottom))}.small #row{margin-bottom:5px!important}.small #en{height:24px}.small #en span{font-size:13px;line-height:18px}.small #upg{min-height:32px;padding:0 10px;font-size:13px}
+.small #cards{gap:5px}.small #cards button{padding:0 2px 1px;min-height:58px;font-size:13px;line-height:1.1}.small #cards svg{width:48px}.small #cards #rush{font-size:15px}
+.small #hud{padding:6px 8px}.small .hp{padding:0 8px 4px;max-width:190px;line-height:1.4}.small #ctl button{min-height:38px}
+.small #over{padding:6px}.small #box{padding:10px 18px 14px;gap:6px;max-width:560px;border-radius:20px}.small #box h2{font-size:24px}.small #box .stars svg{width:34px}.small #box .new{display:flex;align-items:center;gap:10px}.small #box .new svg{width:74px}.small #box .new h3{font-size:16px}.small #box .go{font-size:18px;padding:6px 22px}.small #box{max-height:100%;overflow:auto}.small #box p{font-size:14px;line-height:1.45}
+/* たてに もった スマホ：90ど まわして いつも 横画面 */
+#battle.turn{inset:auto;top:0;left:100%;width:100vh;width:100dvh;height:100vw;transform:rotate(90deg);transform-origin:0 0}
+/* パソコンの たて長の まど：まんなかに 横長で 出す */
+#battle.wide{justify-content:center}#battle.wide #field{flex:none;height:52vw}
+</style>
+<button id="close" aria-label="とじる"><svg viewBox="0 0 24 24" width="26"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>
+<div id="show" class="dark" role="dialog" aria-modal="true" aria-label="ガチャの けっか"></div>
+<div id="battle" aria-label="バトル">
+  <div id="field"><canvas id="cv"></canvas>
+    <div id="hud">
+      <div class="hp">とりで<i><b id="hpA"></b></i></div>
+      <div id="ctl"><button id="pause" aria-label="おやすみ"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke="#2b1a3d" stroke-width="5" stroke-linecap="round"/></svg></button><button id="fast" aria-label="はやさを かえる">1ばい</button><button id="snd" aria-label="おと">おと</button></div>
+      <div class="hp"><span id="foe">もやの城</span><i><b id="hpB"></b></i></div>
+    </div>
+  </div>
+  <div id="tray"><div id="row"><div id="en"><b></b><span></span></div><button id="upg"></button></div><div id="cards"></div></div>
+  <div id="over" role="dialog" aria-modal="true"><div id="box"></div></div>
+</div>
+
+<script>
+// ===== 1. 絵（120×120。なかまは右むき、てきは左むき） =====
+const INK='#2b1a3d', RED='#e8294a', $=id=>document.getElementById(id);
+const eye=(x,y,r=5)=>`<g stroke="none"><circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x+r*.3}" cy="${y-r*.4}" r="${r*.36}" fill="#fff"/></g>`;
+const cheek=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="3.4" fill="#ff8fa3" stroke="none"/>`;
+const band=(x,y,w)=>`<path d="M${x-w+2} ${y+4}l-17-8 4 10-7 8 20-4z" fill="${RED}"/><path d="M${x-w} ${y}Q${x} ${y-7} ${x+w} ${y}v9Q${x} ${y+2} ${x-w} ${y+9}z" fill="${RED}"/>`;
+const ART={
+rabbit:`<circle cx="22" cy="84" r="9" fill="#fff"/><ellipse cx="48" cy="86" rx="28" ry="21" fill="#fff"/><ellipse cx="36" cy="106" rx="14" ry="6" fill="#fff"/><ellipse cx="66" cy="106" rx="11" ry="6" fill="#fff"/><g transform="rotate(-20 66 40)"><ellipse cx="66" cy="22" rx="9" ry="23" fill="#fff"/><ellipse cx="66" cy="24" rx="3.5" ry="14" fill="#ffb3c1" stroke="none"/></g><g transform="rotate(4 86 40)"><ellipse cx="86" cy="20" rx="9" ry="23" fill="#fff"/><ellipse cx="86" cy="22" rx="3.5" ry="14" fill="#ffb3c1" stroke="none"/></g><circle cx="78" cy="62" r="25" fill="#fff"/>${band(78,46,21)}${eye(80,64)}${eye(96,64)}${cheek(73,73)}<path d="M86 72q3 4 6 0" fill="none" stroke-width="3"/>`,
+dog:`<path d="M26 76Q4 70 10 50q8-12 18-2 4 10-6 10 2 8 14 10z" fill="#f08a24"/><path d="M34 88v18h12V92M62 92v14h12V86" fill="#f08a24"/><ellipse cx="50" cy="80" rx="31" ry="20" fill="#f08a24"/><path d="M30 92q20 12 42 0-20 4-42 0z" fill="#fff" stroke="none"/><path d="M62 42l2-26 18 14zM88 30l14-14 4 26z" fill="#f08a24"/><circle cx="84" cy="54" r="26" fill="#f08a24"/><path d="M76 68q4-12 18-10 14 2 12 10-4 12-16 11-12-1-14-11z" fill="#fff" stroke="none"/>${band(84,36,20)}${eye(82,54)}${eye(100,54)}<ellipse cx="96" cy="63" rx="5" ry="3.6" fill="${INK}" stroke="none"/><path d="M89 70q7 7 13-1" fill="none" stroke-width="3"/>`,
+penguin:`<path d="M46 102l-12 8h24zM74 102l-8 8h26z" fill="#ffa62b"/><path d="M60 14c26 0 34 24 34 50s-12 42-34 42-36-16-36-42 10-50 36-50z" fill="#2f5d9b"/><path d="M68 40c16 0 20 14 20 30s-8 32-24 32-22-14-22-30 10-32 26-32z" fill="#fff" stroke="none"/><path d="M28 60Q10 70 12 88q14-4 22-14z" fill="#2f5d9b"/>${band(62,30,28)}${eye(66,50)}${eye(84,50)}<path d="M74 55l24 5-22 8z" fill="#ffa62b"/>${cheek(62,62)}`,
+owl:`<path d="M48 102v8M70 102v8" stroke="#ffa62b" stroke-width="7"/><path d="M28 18l18 10h28l18-10q8 34 4 56-6 32-36 32T24 74q-4-22 4-56z" fill="#9a6238"/><path d="M62 62q22 2 22 18-2 22-22 22-20-2-20-20t20-20z" fill="#f4d9a8" stroke="none"/><path d="M30 60Q6 66 10 94q20 0 30-14z" fill="#7a4a27"/><circle cx="54" cy="50" r="14" fill="#fff"/><circle cx="82" cy="50" r="14" fill="#fff"/>${eye(57,50,7)}${eye(84,50,7)}<path d="M64 58h10l-4 11z" fill="#ffa62b"/>${band(62,30,30)}<path d="M54 80l5 5 5-5M66 88l5 5 5-5" fill="none" stroke="#b5803f" stroke-width="3"/>`,
+elephant:`<path d="M10 70q-8 10-4 20" fill="none"/><path d="M20 80v28h18V90M54 90v18h18V80" fill="#86a7c9"/><ellipse cx="44" cy="70" rx="36" ry="29" fill="#86a7c9"/><path d="M90 60q22 4 18 30-1 14-12 12-8-2-5-9 6 2 6-6 0-12-14-14z" fill="#86a7c9"/><circle cx="80" cy="50" r="27" fill="#86a7c9"/><path d="M62 30Q34 24 34 52q2 24 24 22 12-6 10-24z" fill="#b5cde3"/>${band(82,31,19)}${eye(86,50)}${eye(101,50)}<path d="M82 68q4 12 14 10-4-4-4-10z" fill="#fff"/>${cheek(78,62)}`,
+unicorn:`<path d="M20 68Q2 70 6 96q12-2 20-18z" fill="#ff8ac2"/><path d="M26 80v28h11V88M60 88v20h11V78" fill="#fff"/><ellipse cx="48" cy="74" rx="30" ry="19" fill="#fff"/><path d="M56 74L64 40q4-14 20-14 14 0 18 18l6 10q2 10-10 10l-14-2-6 22z" fill="#fff"/><path d="M82 26l14-24 4 27z" fill="#ffd43b"/><path d="M88 17l10 3" stroke-width="3"/><path d="M74 26q-18-4-22 14-12 6-6 18-8 8 2 16 12 2 14-12 6-6 4-14 8-8 8-22z" fill="#ff8ac2"/><path d="M66 32l-2-14 12 8z" fill="#fff"/>${band(84,32,15)}${eye(88,48)}${cheek(84,58)}<path d="M100 58l4-1" stroke-width="3"/>`,
+kappa:`<path d="M42 100v8h14M66 100v8h16" fill="#4caf50"/><ellipse cx="42" cy="78" rx="22" ry="24" fill="#8a5a2b"/><path d="M28 70l14-4M30 86l14 0" stroke-width="3"/><ellipse cx="60" cy="84" rx="20" ry="21" fill="#5cc15f"/><ellipse cx="66" cy="86" rx="12" ry="15" fill="#f5e6a3" stroke="none"/><path d="M72 78q16 2 24-8" stroke="${INK}" stroke-width="12" fill="none"/><path d="M72 78q16 2 24-8" stroke="#5cc15f" stroke-width="5" fill="none"/><circle cx="70" cy="46" r="26" fill="#5cc15f"/><path d="M42 32l8-14 8 8 12-10 10 9 12-6 4 14q-26-8-54-1z" fill="#23513a"/><ellipse cx="70" cy="18" rx="18" ry="6" fill="#bdeffa"/>${band(70,34,24)}${eye(72,49)}${eye(90,49)}<path d="M76 56q14-6 24 2-6 10-14 8-8 0-10-10z" fill="#ffc933"/>${cheek(64,58)}`,
+dragon:`<path d="M32 86Q4 92 4 64q8 10 22 2z" fill="#16a398"/><path d="M46 60Q36 14 4 16q8 8 4 18 10 0 10 12 10-2 12 10z" fill="#ffb627"/><path d="M36 96v12h16V98M62 98v10h16V92" fill="#16a398"/><ellipse cx="54" cy="80" rx="28" ry="25" fill="#16a398"/><path d="M66 60q16 14 8 40-20 4-22-14t14-26z" fill="#ffe9a0" stroke="none"/><path d="M62 26L54 6l18 12zM84 20L86 2l12 18z" fill="#fff"/><path d="M58 40q2-24 26-22 16 2 20 16 14 2 12 16-4 12-22 12-34 2-36-22z" fill="#16a398"/>${band(80,27,20)}${eye(82,42)}${eye(98,42)}<path d="M84 55q14 5 28-3" fill="none" stroke-width="3"/><path d="M92 57l3 7 4-7z" fill="#fff" stroke-width="2"/>${cheek(74,52)}`,
+phoenix:`<path d="M40 76Q4 70 2 40q10 8 16 6Q12 30 20 20q4 18 16 24 2 10 14 18zM40 82Q14 100 4 88q4 22 30 18 14-4 18-14z" fill="#ffb627"/><path d="M52 100v9M68 100v9" stroke="#ffb627" stroke-width="6"/><ellipse cx="60" cy="78" rx="26" ry="24" fill="#f2542d"/><path d="M56 70Q40 46 16 60q6 4 6 12 8 0 10 8 8-2 12 8 14-4 12-18z" fill="#ff8a3d"/><path d="M70 24Q62 10 72 2q2 8 8 10 0-8 8-10-2 10 4 20z" fill="#ffd43b"/><circle cx="80" cy="46" r="24" fill="#f2542d"/>${band(80,30,19)}${eye(80,48)}${eye(95,48)}<path d="M90 54l24 4-20 9z" fill="#ffd43b"/>${cheek(75,58)}`,
+kraken:`<path d="M34 78Q8 82 8 100q10 12 18 0 2-8 18-10zM46 84q-14 26 0 26 12 0 10-22zM62 86q-6 24 8 24 12-2 4-26zM76 82q4 24 18 22 14-4 2-12-6-4-4-14zM84 74q22 8 28-8-6-12-14-4-4 4-12 0z" fill="#d95fa8"/><path d="M62 6q34 14 32 50-2 34-32 34T28 56Q28 20 62 6z" fill="#d95fa8"/><circle cx="42" cy="38" r="5" fill="#f7a8d3" stroke="none"/><circle cx="50" cy="26" r="3.5" fill="#f7a8d3" stroke="none"/>${band(62,42,32)}${eye(64,64,6)}${eye(84,64,6)}<path d="M70 76q5 5 9 0" fill="none" stroke-width="3"/>${cheek(54,74)}`,
+yeti:`<path d="M30 98v10h20v-8M66 98v10h20v-8" fill="#dff3ff"/><path d="M88 66q22-6 24-32-14-4-16 8-4 8-14 8z" fill="#dff3ff"/><path d="M20 40l-6 12 4 4-8 12 5 4-5 14 10 2 2 12 12-2 8 6 10-5 10 6 10-6 10 3 4-10 9-3-3-12 5-8-6-8 2-14-8-8-2-12-12-2-8-10-12 6-14-4-6 10z" fill="#dff3ff"/><path d="M38 26L28 10l20 8zM74 18L88 4l0 20z" fill="#8a7bd0"/><path d="M42 52q4-14 24-14 24 0 26 18 0 20-24 20-26 0-26-24z" fill="#7cc4e8"/>${band(64,33,26)}${eye(62,54)}${eye(82,54)}<path d="M62 65q10 8 18 0z" fill="#fff" stroke-width="3"/><path d="M22 66Q10 82 22 94q12 0 14-16z" fill="#dff3ff"/>`,
+lion:`<path d="M22 80Q4 76 8 56" fill="none"/><circle cx="8" cy="52" r="8" fill="#a5501f"/><path d="M24 86v22h14V92M54 92v16h14V86" fill="#ffc24d"/><ellipse cx="44" cy="80" rx="28" ry="19" fill="#ffc24d"/><path d="M78 12l12 6 13-2 3 13 11 8-5 12 4 13-12 6-4 13-13-2-11 8-10-9-13 0-2-13-10-8 6-12-3-13 12-5 5-12 13 2z" fill="#a5501f"/><circle cx="80" cy="50" r="23" fill="#ffc24d"/>${band(80,32,19)}${eye(78,49)}${eye(96,49)}<path d="M76 62q10 14 22 0z" fill="#8c1c2f" stroke-width="3"/><path d="M84 57h8l-4 4z" fill="${INK}" stroke-width="2"/>`,
+tengu:`<path d="M42 70Q18 40 2 48q6 8 2 14 8 0 8 8 8-2 10 8 12 4 20-4z" fill="#3c3550"/><path d="M42 98v8M66 98v8" stroke-width="6"/><path d="M34 108h16M58 108h16" stroke-width="6" stroke="#8a5a2b"/><path d="M36 66h36l10 34H28z" fill="#ffcf5c"/><path d="M54 66l-6 34" fill="none"/><path d="M40 60L28 78q6 8 14 4z" fill="#ffcf5c"/><circle cx="68" cy="44" r="25" fill="#f0684f"/><path d="M46 34q-12 8-8 26 8-2 12-12z" fill="#fff"/><path d="M60 20L68 4l14 12-4 8z" fill="${INK}"/>${band(68,28,21)}${eye(68,44)}${eye(84,44)}<path d="M62 37l10 2M80 39l9-3" stroke="#fff" stroke-width="5"/><path d="M80 50l34-4q5 6-1 10l-32 4z" fill="#f0684f"/><path d="M70 62q6 4 12 1" fill="none" stroke-width="3"/>`,
+whale:`<path d="M22 70Q0 64 0 40q12-2 18 8 2-14 14-16 4 20-4 34z" fill="#3f7fc4"/><path d="M14 72Q20 30 66 30q48 0 48 40 0 38-50 38Q16 108 14 72z" fill="#3f7fc4"/><path d="M30 94q40 4 82-14-6 28-48 28-24 0-34-14z" fill="#e4f2ff" stroke="none"/><path d="M50 98l4 8M66 98l2 9M82 95l1 9" stroke-width="3"/><path d="M62 28V14M62 14q-2-12-14-8M62 14q2-12 14-8" fill="none" stroke="#5fd0ee" stroke-width="7"/><path d="M48 84q-12 18-24 14 2-14 10-18z" fill="#2f66a3"/>${band(72,42,30)}${eye(80,62,6)}${eye(102,62,6)}<path d="M84 76q10 6 20-1" fill="none" stroke-width="3"/>${cheek(74,74)}`
+};
+Object.assign(ART,{
+kawasemi:`<path d="M30 78L4 92l8 4-6 8 12-1 22-12z" fill="#1577b8"/><path d="M54 100v9M70 100v9" stroke="#f2542d" stroke-width="6"/><path d="M64 34c26 0 34 22 32 40-2 20-16 30-34 30S28 94 28 74s14-40 36-40z" fill="#ff9a3c"/><path d="M28 72Q24 44 46 34l14 4q-8 34-2 62-28-2-30-28z" fill="#1f9fd8"/><path d="M50 62Q22 62 18 88q8 2 12-2 0 8 8 8 4-6 10-4 14-8 12-24z" fill="#1577b8"/><path d="M28 78l12-4M34 88l10-6" stroke="#7fe0ff" stroke-width="3"/><path d="M46 14l-14-8 4 12-10 2 14 10z" fill="#1577b8"/><circle cx="68" cy="38" r="27" fill="#1f9fd8"/><path d="M48 50q6 14 24 14 14 0 20-12-10-10-22-8-14-2-22 6z" fill="#fff" stroke="none"/><path d="M60 50q10-8 24-4 2 8-6 12-12 2-18-8z" fill="#ff9a3c" stroke="none"/><path d="M90 44l28 6-28 8z" fill="#ff7a4a"/><path d="M90 36l29 13-29 2z" fill="#2b3a52"/>${band(68,22,24)}${eye(72,40,6)}${eye(88,40,5)}${cheek(64,54)}`,
+kawauso:`<path d="M36 92Q6 100 2 76q-2-10 6-10 6 0 8 8 4 10 22 4z" fill="#8a5a3a"/><ellipse cx="46" cy="106" rx="13" ry="6" fill="#6e452b"/><ellipse cx="76" cy="106" rx="14" ry="6" fill="#6e452b"/><path d="M60 46c22 0 30 18 30 34 0 18-12 26-30 26s-32-8-32-26c0-16 10-34 32-34z" fill="#8a5a3a"/><path d="M66 56c16 0 20 12 20 24 0 14-8 22-20 22s-20-8-20-22c0-12 6-24 20-24z" fill="#f2dcb8" stroke="none"/><circle cx="42" cy="24" r="8" fill="#8a5a3a"/><circle cx="92" cy="22" r="8" fill="#8a5a3a"/><path d="M68 12c24 0 34 12 34 28S90 66 70 66 34 58 34 40s12-28 34-28z" fill="#8a5a3a"/><path d="M74 42c18-2 28 4 27 12-2 10-14 13-28 13s-26-4-26-12 10-12 27-13z" fill="#f2dcb8" stroke="none"/>${band(68,23,28)}${eye(64,39,6)}${eye(90,38,6)}<path d="M74 44q8-4 14 0-2 8-7 8t-7-8z" fill="${INK}" stroke-width="2"/><path d="M81 52v3M74 57q4 4 7-1 4 5 8 0" fill="none" stroke-width="3"/><path d="M56 52l-12-2M56 57l-12 3M98 50l12-3M98 55l12 2" stroke-width="2.500"/>${cheek(58,50)}<path d="M36 70q4 16 22 12" fill="none" stroke-width="13"/><path d="M36 70q4 16 22 12" fill="none" stroke="#8a5a3a" stroke-width="6"/><path d="M92 70q0 14-16 14" fill="none" stroke-width="13"/><path d="M92 70q0 14-16 14" fill="none" stroke="#8a5a3a" stroke-width="6"/><path d="M54 86q0-14 14-14t14 14q-4 8-14 8t-14-8z" fill="#ffc8d8"/><path d="M62 76l2 16M68 74v18M74 76l-2 16" stroke="#e88aa8" stroke-width="3"/>`
+});
+const moya=(c,d,x='')=>`<path d="M24 102Q6 98 10 80 2 62 20 54q0-24 24-24 12-14 30-4 22-2 24 20 18 10 10 30 6 24-18 26-10 8-22 2-12 8-22 2-12 6-22-4z" fill="${c}"/><path d="M30 94q30 12 70-4-2 12-14 12-34 6-56-8z" fill="${d}" stroke="none"/>${x}<path d="M28 52l16 8M76 52L60 60" stroke-width="5"/>${`<circle cx="38" cy="68" r="9" fill="#fff" stroke-width="3"/><circle cx="66" cy="68" r="9" fill="#fff" stroke-width="3"/>`}<circle cx="35" cy="69" r="4" fill="${INK}" stroke="none"/><circle cx="63" cy="69" r="4" fill="${INK}" stroke="none"/><path d="M38 88q12-10 24 0" fill="none"/>`;
+Object.assign(ART,{
+m_riku:moya('#d9a066','#b57b41',`<path d="M30 36L22 12l22 16zM78 28L94 8l2 26z" fill="#fff"/>`),
+m_mizu:moya('#7cc4e0','#4d9cc0',`<path d="M52 28Q56 4 82 6 74 14 78 28z" fill="#4d9cc0"/>`),
+m_sora:moya('#b9a3ea','#8f74d0',`<path d="M92 54q10-28 26-28-2 12-6 14 4 12-8 24z" fill="#fff"/>`),
+m_boss:moya('#6d4a93','#4d2f70',`<path d="M36 32L32 4l16 12L60 0l12 16 18-12-4 28z" fill="#ffd43b"/>`),
+m_iwa:`<path d="M30 92v16h22V94M66 94v14h24V90" fill="#8c8497"/><path d="M14 60L26 26l30-12 34 10 18 34-8 34-34 8-42-6z" fill="#a49caf"/><path d="M26 26l16 12 14-24M90 24L82 44l26 14M24 94l10-18-20-16" fill="none" stroke-width="3"/><path d="M30 14q10-10 24 0M66 16q12-10 22 4" fill="none" stroke="#6bbf59" stroke-width="8"/><path d="M28 52l16 6M78 52l-18 6" stroke-width="6"/><circle cx="38" cy="66" r="6" fill="#ffd43b"/><circle cx="66" cy="66" r="6" fill="#ffd43b"/><path d="M36 82h8l4-5 6 5 6-5 4 5h8" fill="none"/>`,
+m_kurage:`<path d="M34 70q-12 16 0 36M50 72q-8 18 2 36M68 72q10 16 0 36M84 70q14 14 4 36" fill="none" stroke="#4d9cc0" stroke-width="8"/><path d="M14 66Q16 14 60 14t46 52q-10 12-22 2-12 10-24 0-12 10-24 0-12 10-22-2z" fill="#93e0e6"/><path d="M30 44q4-16 20-20" fill="none" stroke="#fff" stroke-width="6"/><path d="M34 40l12 5M74 40l-12 5" stroke-width="5"/><circle cx="40" cy="52" r="6" fill="${INK}"/><circle cx="66" cy="52" r="6" fill="${INK}"/><path d="M48 64q5-5 10 0" fill="none"/>`,
+m_kaze:`<path d="M14 24Q60 2 106 24q6 18-14 24 8 14-12 22 4 14-18 22 0 12-10 16-6-8-4-18-18-6-14-20-16-8-10-22Q8 42 14 24z" fill="#cbbcf5"/><path d="M20 32q40 16 78 0M30 56q30 12 54 0M42 78q20 8 32 0" fill="none" stroke="#8f74d0"/><path d="M34 40l12 6M72 40l-12 6" stroke-width="5"/><circle cx="42" cy="50" r="5" fill="${INK}"/><circle cx="64" cy="50" r="5" fill="${INK}"/><ellipse cx="53" cy="63" rx="5" ry="6" fill="${INK}"/>`
+});
+const HATS={shogatsu:`<ellipse cx="30" cy="34" rx="24" ry="8" fill="#fff"/><ellipse cx="30" cy="22" rx="16" ry="7" fill="#fff"/><circle cx="30" cy="11" r="7" fill="#ff9a2a"/><path d="M30 5q6-6 10-2-4 5-10 2z" fill="#4caf50"/>`,setsubun:`<path d="M12 40Q4 20 14 4q8 14 12 34zM48 40Q56 20 46 4q-8 14-12 34z" fill="#ffd43b"/>`,valentine:`<path d="M30 40Q4 24 10 10q8-10 20 2 12-12 20-2 6 14-20 30z" fill="#e8294a"/>`,hina:`<circle cx="30" cy="22" r="6" fill="#ffd43b"/><path d="M30 16q-8-14 0-14t0 14M36 20q14-8 14 0t-14 4M34 28q10 12 2 14t-6-14M26 28q-10 12-2 14t6-14M24 20q-14-8-14 0t14 4" fill="#ff9ec0"/>`,sotsugyo:`<path d="M14 24v12q16 8 32 0V24z" fill="#2a3a6a"/><path d="M30 6l28 14-28 14L2 20z" fill="#3a4a8a"/><path d="M50 22v14" stroke="#ffd43b" fill="none"/>`,nyugaku:`<path d="M8 32Q8 6 30 6t22 26z" fill="#ffd43b"/><path d="M2 32q28-8 56 0-4 10-28 8T2 32z" fill="#ffc01a"/><path d="M30 6V2" />`,kodomo:`<path d="M6 36Q6 12 30 12t24 24z" fill="#2a4ab0"/><path d="M22 14Q10 8 8 0q14 2 18 10M38 14Q50 8 52 0q-14 2-18 10" fill="#ffd43b"/><circle cx="30" cy="20" r="5" fill="#ffd43b"/>`,tsuyu:`<path d="M4 30Q8 4 30 4t26 26q-6-6-13 0-6-6-13 0-7-6-13 0-7-6-13 0z" fill="#6aa8f0"/><path d="M30 28v12" fill="none"/>`,tanabata:`<path d="M30 2l8 14 16 2-12 11 3 12-15-6-15 6 3-12L6 18l16-2z" fill="#ffd43b"/>`,natsu:`<ellipse cx="30" cy="32" rx="28" ry="8" fill="#f0c860"/><path d="M14 30Q14 8 30 8t16 22z" fill="#f0c860"/><path d="M14 28q16 7 32 0v-6q-16 7-32 0z" fill="#e8294a"/>`,tsukimi:`<circle cx="18" cy="32" r="9" fill="#fff"/><circle cx="42" cy="32" r="9" fill="#fff"/><circle cx="30" cy="16" r="9" fill="#fff"/>`,halloween:`<path d="M18 32L28 2l12 6-4 6 8 18z" fill="#6a2ab0"/><ellipse cx="30" cy="34" rx="27" ry="6" fill="#6a2ab0"/><path d="M18 30q12 6 25 0l-2-6q-11 5-21 0z" fill="#ff8a1e"/>`,xmas:`<path d="M10 32Q16 4 40 6q14 4 14 20-10-10-14-4l4 10z" fill="#e8294a"/><path d="M6 30q20-8 40 0v9q-20-7-40 0z" fill="#fff"/><circle cx="54" cy="28" r="6" fill="#fff"/>`,nenmatsu:`<path d="M8 32Q12 10 30 8t22 24z" fill="#fff"/><path d="M6 30q24-8 48 0v8q-24-8-48 0z" fill="#12a5bd"/>`};
+const DECO={xmas:`<path d="M52 100h16v14H52z" fill="#7a4a2a"/><path d="M60 8L30 46h14L20 76h16L10 102h100L84 76h16L76 46h14z" fill="#1f8a4a"/><circle cx="50" cy="52" r="5" fill="#ffd43b"/><circle cx="70" cy="64" r="5" fill="#e8294a"/><circle cx="42" cy="84" r="5" fill="#4fd0ea"/><circle cx="78" cy="90" r="5" fill="#ffd43b"/><path d="M60 0l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#ffd43b"/>`,nyugaku:`<path d="M6 112V56h108v56z" fill="#fff4d8"/><path d="M0 58l16-18h88l16 18z" fill="#c8503a"/><path d="M42 112V34l18-16 18 16v78z" fill="#fffaf0"/><circle cx="60" cy="44" r="9" fill="#fff"/><path d="M60 38v6h5" fill="none" stroke-width="3"/><path d="M52 112V84h16v28z" fill="#8a5a2b"/><path d="M16 68h12v12H16zM92 68h12v12H92zM16 90h12v12H16zM92 90h12v12H92z" fill="#9fdcff"/>`,shogatsu:`<path d="M36 112V40l16-12v84zM68 112V40L84 28v84zM50 112V22l18-14v104z" fill="#7ac060"/><path d="M28 112V88h64v24z" fill="#d8b070"/><path d="M28 98h64" fill="none"/><circle cx="60" cy="90" r="9" fill="#ff9a2a"/>`,kodomo:`<path d="M12 114V4" fill="none"/><path d="M14 12h70l16 12-16 12H14z" fill="#2a2a3a"/><path d="M14 46h58l14 10-14 10H14z" fill="#e8294a"/><path d="M14 76h46l12 9-12 9H14z" fill="#2a8ae0"/><circle cx="26" cy="24" r="6" fill="#fff"/><circle cx="26" cy="56" r="5" fill="#fff"/><circle cx="24" cy="85" r="4" fill="#fff"/>`,natsu:`<path d="M10 112V50h100v62z" fill="#e8c890"/><path d="M4 52L18 24h84l14 28z" fill="#e8294a"/><path d="M32 52l6-28h14l-3 28zM68 52l-2-28h14l7 28z" fill="#fff"/><path d="M22 70h76v22H22z" fill="#5a3a2a"/><ellipse cx="18" cy="66" rx="8" ry="11" fill="#ff8a3a"/><ellipse cx="102" cy="66" rx="8" ry="11" fill="#ff8a3a"/>`,halloween:`<path d="M60 40q-50-8-50 34 0 38 50 38t50-38q0-42-50-34z" fill="#f2801e"/><path d="M54 40q0-18 14-24l6 8q-8 4-8 16z" fill="#4a8a3a"/><path d="M28 70l20-12 2 14zM92 70L72 58l-2 14zM26 82l14 6 8-6 12 8 12-8 8 6 14-6q-10 22-34 22T26 82z" fill="#3a1408"/>`};
+const hat=k=>`<svg viewBox="-3 -3 66 48" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${HATS[k]}</g></svg>`;
+const FORT=`<path d="M22 196V96h96v100z" fill="#fff"/><path d="M14 98V62h22v14h22V62h24v14h22V62h22v36z" fill="#ffd43b"/><path d="M50 196v-40q20-26 40 0v40z" fill="${RED}"/><path d="M70 62V8" fill="none"/><path d="M72 8q22-8 48 4-10 8 0 22-26-10-48-2z" fill="${RED}"/>`;
+const CASTLE=`<path d="M20 196V70h30v30h60V70h30v126z" fill="#7a5aa0"/><path d="M14 72L35 26l21 46zM104 72l21-46 21 46z" fill="#4d2f70"/><path d="M56 100V60h48v40z" fill="#8d6cb5"/><path d="M50 62L80 10l30 52z" fill="#4d2f70"/><path d="M60 196v-34q20-28 40 0v34z" fill="${INK}"/><path d="M28 92h10v14H28zM122 92h10v14h-10zM74 72h12v16H74z" fill="#ffd43b"/><path d="M4 196q-4-22 18-20 10-14 24 0 12-6 18 20zM98 196q4-24 22-18 14-10 22 4 18 0 14 14z" fill="#b9a3ea"/>`;
+const G=(s)=>`<g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+// しんか：マントと 金の はちまき
+const evo=k=>{const m=ART[k].match(/Q(\d+) (\d+) \d+ \d+v9/),x=+m[1],y=+m[2]+9;
+  return `<path d="M${x-14} ${y+34}Q18 60 -2 88l14 2 2 14 14-6 12 10Q${x-6} 92 ${x+2} ${y+44}z" fill="#6a45c9"/>`+ART[k].replaceAll(RED,'#ffd43b')+`<path transform="translate(${x} ${y-24}) scale(.78)" d="M0 0l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="${RED}"/>`};
+const pic=k=>{const b=k.replace('+','');return `<svg viewBox="-2 -4 124 120" aria-hidden="true">${ART[k]?G(ART[k]):`${k!==b?'<circle cx="60" cy="58" r="54" fill="#ffd43b" opacity=".55"/><circle cx="60" cy="58" r="42" fill="#fff3b0" opacity=".7"/>':''}<image href="img/${b}.webp" x="-4" y="-4" width="128" height="120"/>`}</svg>`};
+const STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.400 4.700 1.700 7.200L12 17.600 5.700 21.500l1.700-7.200L2 9.600 9 9z" fill="${on?'#ffb000':'#e4dcec'}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const NUT=`<svg viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;width:22px;vertical-align:-5px"><path d="M5 11q0 9 7 11 7-2 7-11z" fill="#e58a2e" stroke="${INK}" stroke-width="2"/><path d="M3 11q1-7 9-7t9 7z" fill="#8a5a2b" stroke="${INK}" stroke-width="2"/><path d="M12 4V1" stroke="${INK}" stroke-width="2.500"/></svg>`;
+
+const TICK=`<svg viewBox="0 0 24 24" role="img" aria-label="ガチャチケット" style="display:inline-block;width:25px;vertical-align:-7px"><path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="#12a5bd" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M16 7v10" stroke="#fff" stroke-width="1.500" stroke-dasharray="2 2"/><path d="M9 8.500l1.100 2.300 2.500.3-1.800 1.700.5 2.500L9 14.100l-2.300 1.200.5-2.500-1.800-1.700 2.500-.3z" fill="#ffd43b"/></svg>`;
+const BALL=`<svg viewBox="0 0 24 24" role="img" aria-label="攻め玉" style="display:inline-block;width:24px;vertical-align:-6px"><circle cx="12" cy="12" r="10.500" fill="#e8294a" stroke="${INK}" stroke-width="2"/><circle cx="12" cy="12" r="7" fill="#ffd43b"/><path d="M12 6.500l1.700 3.600 3.900.5-2.900 2.700.8 3.900-3.500-1.900-3.500 1.900.8-3.900-2.900-2.700 3.900-.5z" fill="#e8294a"/><path d="M5.500 8q1.500-3 4.500-3.800" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/></svg>`;
+
+// ===== 2. なかまと ステージの データ（数字を かえると つよさが かわる） =====
+// hp=たいりょく atk=こうげき spd=はやさ rng=とどく きょり rate=こうげきの間(秒) cost=げんき cd=つぎに出せるまで(秒)
+const TYPE={riku:'りく',mizu:'みず',sora:'そら'}, BEATS={riku:'mizu',mizu:'sora',sora:'riku'};
+const ALLY={
+rabbit:{n:'うさぎ',e:'いなずまうさぎ',t:'riku',g:'どうぶつ',hp:60,atk:10,spd:74,rng:40,rate:.7,cost:15,cd:1.4,d:'いちばんのり！ やすくて すぐ だせる。'},
+dog:{n:'しばいぬ',e:'しばざむらい',t:'riku',g:'どうぶつ',hp:120,atk:16,spd:50,rng:42,rate:.9,cost:25,cd:2.4,d:'まもりも こうげきも できる しっかりもの。'},
+penguin:{n:'ペンギン',e:'ふぶきペンギン',t:'mizu',g:'どうぶつ',hp:70,atk:14,spd:36,rng:165,rate:1.2,cost:30,cd:3,d:'うしろから ゆきだまを なげる。'},
+owl:{n:'ふくろう',e:'ほしよみふくろう',t:'sora',g:'どうぶつ',hp:85,atk:20,spd:46,rng:130,rate:1.3,cost:35,cd:3.4,d:'空から はねを とばす。'},
+elephant:{n:'ぞう',e:'よこづなぞう',t:'riku',g:'どうぶつ',hp:400,atk:30,spd:26,rng:50,rate:1.6,cost:60,cd:8,area:1,d:'とっても じょうぶ。まとめて ふみつける。'},
+kappa:{n:'かっぱ',e:'かっぱ大将',t:'mizu',g:'そうぞう',hp:180,atk:23,spd:44,rng:48,rate:.8,cost:40,cd:4,d:'すもうが とくい。ぐいぐい おしていく。'},
+unicorn:{n:'ユニコーン',e:'にじのユニコーン',t:'riku',g:'そうぞう',hp:200,atk:40,spd:84,rng:48,rate:1,cost:55,cd:6,d:'つのを むけて いっきに かけぬける。'},
+kraken:{n:'クラーケン',e:'うみの王クラーケン',t:'mizu',g:'そうぞう',hp:330,atk:28,spd:28,rng:95,rate:1.3,cost:70,cd:9,area:1,d:'ながい あしで まとめて ペチン。'},
+phoenix:{n:'フェニックス',e:'たいようフェニックス',t:'sora',g:'そうぞう',hp:160,atk:32,spd:50,rng:120,rate:1.2,cost:65,cd:9,rev:1,d:'たおれても 1かいだけ よみがえる。'},
+dragon:{n:'ドラゴン',e:'でんせつドラゴン',t:'sora',g:'そうぞう',hp:280,atk:48,spd:36,rng:150,rate:1.7,cost:80,cd:10,area:1,d:'ほのおで まとめて やっつける。たのもしい きりふだ。'},
+yeti:{n:'ゆきおとこ',e:'ゆきやま大王',t:'mizu',g:'そうぞう',hp:620,atk:42,spd:24,rng:52,rate:1.6,cost:95,cd:12,area:1,d:'ふわふわの 大きな かべ。なかなか たおれない。'},
+lion:{n:'ライオン',e:'たてがみキング',t:'riku',g:'どうぶつ',hp:340,atk:62,spd:58,rng:54,rate:1.1,cost:90,cd:10,d:'ガオー！ 力づよい ひとかみ。'},
+tengu:{n:'てんぐ',e:'おおてんぐ',t:'sora',g:'そうぞう',hp:260,atk:38,spd:88,rng:110,rate:.8,cost:85,cd:9,d:'はねうちわで たつまきを おこす。とても すばやい。'},
+whale:{n:'くじら',e:'ほしぞらくじら',t:'mizu',g:'どうぶつ',hp:900,atk:85,spd:20,rng:140,rate:2.2,cost:140,cd:18,area:1,d:'しおふきで ぜんぶ ながす。いちばん 大きい なかま。'},
+// ここから ガチャの なかま（r=レアど、絵は img フォルダ）
+ginrou:{n:'銀狼',e:'真・銀狼',t:'riku',g:'ガチャ',r:'R',hp:210,atk:34,spd:72,rng:48,rate:0.8,cost:50,cd:5,big:1.3,d:'月夜を かける 銀の オオカミ。はやくて するどい。'},
+yoroigame:{n:'鎧亀',e:'真・鎧亀',t:'mizu',g:'ガチャ',r:'R',hp:620,atk:18,spd:20,rng:52,rate:1.5,cost:65,cd:9,big:1.3,d:'水晶を せおった 古の カメ。まもりの かなめ。'},
+yogarasu:{n:'夜鴉',e:'真・夜鴉',t:'sora',g:'ガチャ',r:'R',hp:130,atk:30,spd:62,rng:130,rate:1,cost:50,cd:5,big:1.3,d:'やみに まぎれ、はねの やを はなつ。'},
+raiko:{n:'雷虎',e:'真・雷虎',t:'riku',g:'ガチャ',r:'SR',hp:420,atk:58,spd:66,rng:120,rate:1.2,cost:100,cd:11,area:1,big:1.5,d:'いなずまを まとう トラ。ほえれば かみなりが おちる。'},
+hyoukaku:{n:'氷角の鹿',e:'真・氷角の鹿',t:'mizu',g:'ガチャ',r:'SR',hp:330,atk:50,spd:40,rng:185,rate:1.3,cost:100,cd:11,area:1,big:1.5,d:'氷の つので ふぶきを よぶ、雪山の ぬし。'},
+griffon:{n:'グリフォン',e:'真・グリフォン',t:'sora',g:'ガチャ',r:'SR',hp:380,atk:66,spd:74,rng:60,rate:1,cost:95,cd:10,big:1.5,d:'ワシの つばさと ししの からだ。空の おうじゃ。'},
+kyubi:{n:'九尾の狐',e:'真・九尾の狐',t:'riku',g:'ガチャ',r:'SSR',hp:620,atk:105,spd:42,rng:200,rate:1.8,cost:160,cd:18,area:1,big:1.95,d:'千年を いきた 大妖狐。青い 狐火で すべてを てらす。'},
+kokuenryu:{n:'黒炎竜',e:'真・黒炎竜',t:'sora',g:'ガチャ',r:'SSR',hp:780,atk:120,spd:38,rng:170,rate:1.9,cost:170,cd:19,area:1,big:1.95,d:'黒い うろこの 古代竜。紫の ほのおは きえない。'},
+kairyujin:{n:'海竜神',e:'真・海竜神',t:'mizu',g:'ガチャ',r:'SSR',hp:950,atk:95,spd:30,rng:180,rate:1.7,cost:170,cd:19,area:1,big:1.95,d:'ふかい 海を おさめる 竜の 神。大なみを よびおこす。'},
+shishiou:{n:'獅子王',e:'真・獅子王',t:'riku',g:'ガチャ',r:'SSR',hp:880,atk:112,spd:56,rng:80,rate:1.6,cost:170,cd:19,area:1,big:1.95,d:'ほのおの たてがみを もつ 百獣の 王。まえに でて たたかう。'},
+sameou:{n:'鮫王',e:'真・鮫王',t:'mizu',g:'ガチャ',r:'SSR',hp:700,atk:130,spd:70,rng:70,rate:1.5,cost:165,cd:18,big:1.95,d:'あらなみを きりさく 海の ハンター。ひとかみが とても 重い。'},
+suzaku:{n:'朱雀',e:'真・朱雀',t:'sora',g:'ガチャ',r:'SSR',hp:560,atk:96,spd:50,rng:190,rate:1.6,cost:165,cd:19,area:1,rev:1,big:1.95,d:'南の 空を まもる 火の 鳥。たおれても 1かい よみがえる。'},
+// ここから イベント限定（r='EV'）。新しい キャラは いつも この下に 足す
+tonakai:{n:'聖夜のトナカイ',e:'真・聖夜のトナカイ',t:'mizu',g:'イベント',r:'EV',hp:520,atk:66,spd:60,rng:150,rate:1.4,cost:120,cd:13,area:1,big:1.7,d:'赤い 鼻で 雪の 夜を てらす。すずの 音が ひびくと ふぶきが まう。'},
+hatsuzuru:{n:'初日の鶴',e:'真・初日の鶴',t:'sora',g:'イベント',r:'EV',hp:480,atk:78,spd:64,rng:140,rate:1.4,cost:125,cd:13,area:1,big:1.7,d:'初日の出と ともに まいおりる、めでたい 鶴。'},
+sakurakoma:{n:'桜の一角獣',e:'真・桜の一角獣',t:'riku',g:'イベント',r:'EV',hp:560,atk:74,spd:92,rng:60,rate:1,cost:120,cd:12,big:1.7,d:'ピカピカの ランドセルを せおった ユニコーン。新しい 一歩を おうえん！'},
+koiryu:{n:'登竜の鯉',e:'真・登竜の鯉',t:'mizu',g:'イベント',r:'EV',hp:640,atk:70,spd:50,rng:90,rate:1.2,cost:125,cd:13,area:1,big:1.7,d:'たきを のぼって 竜に なりかけの 鯉。すくすく 大きくなる。'},
+kabuto:{n:'武者カブト',e:'真・武者カブト',t:'sora',g:'イベント',r:'EV',hp:820,atk:64,spd:44,rng:60,rate:1.2,cost:125,cd:13,area:1,big:1.7,d:'よろいを まとった 夏の 大将。つので まとめて なげとばす。'},
+kurohyou:{n:'魔女の黒豹',e:'真・魔女の黒豹',t:'riku',g:'イベント',r:'EV',hp:460,atk:96,spd:88,rng:60,rate:1.1,cost:125,cd:13,big:1.7,d:'月夜を かける 黒い 影。カボチャの あかりを もっている。'},
+// しゅやくの 2ひき（コードの 番号が ずれないよう いちばん 下に ある）
+kawasemi:{n:'カワセミ',e:'そらの ゆうしゃ カワセミ',t:'sora',g:'しゅやく',hp:90,atk:18,spd:80,rng:46,rate:.7,cost:20,cd:1.8,d:'川の 青い ほうせき。ビュンと とんで いちばんに 攻める！'},
+kawauso:{n:'カワウソ',e:'みずの ゆうしゃ カワウソ',t:'mizu',g:'しゅやく',hp:170,atk:18,spd:46,rng:44,rate:.8,cost:30,cd:3,d:'カワセミの あいぼう。だいじな 貝で ポカッ！ おなかは がんじょう。'}
+};
+const MAIN=['kawasemi','kawauso'], KEYS=Object.keys(ALLY), SHOW=[...MAIN,...KEYS.filter(k=>!MAIN.includes(k))], NORMAL=KEYS.filter(k=>!ALLY[k].r), RARE=KEYS.filter(k=>ALLY[k].r);
+// ガチャの かくりつ(%)  PITY=この かいすう いないに かならず「でんせつ」
+const RATE={SSR:5,SR:15,R:30,N:50}, rar=k=>ALLY[k].r||'N', RNAME={N:'ノーマル',R:'レア',SR:'げきレア',SSR:'でんせつ',EV:'げんてい'}, RATE_ALL={SSR:5,EV:5,SR:15,R:30,N:45}, PITY=40, ONE=100, TEN=900;
+// ガチャの しゅるい（でる キャラは タイプで わかれる。top=まんなか・左・右に かざる キャラ）
+const GACHA={riku:{n:'だいちガチャ',d:'大地を かける けものたち',top:['raiko','shishiou','kyubi']},mizu:{n:'うみガチャ',d:'海と 氷の 幻獣たち',top:['kairyujin','sameou','hyoukaku']},sora:{n:'そらガチャ',d:'大空を まう 幻獣たち',top:['griffon','kokuenryu','suzaku']},all:{n:'オールガチャ',d:'ぜんぶの なかまが でる、年に 1どの おまつり',top:['kyubi','kokuenryu','kairyujin']}};
+const FOE={
+riku:{t:'riku',hp:85,atk:11,spd:34,rng:42,rate:1},
+mizu:{t:'mizu',hp:70,atk:10,spd:32,rng:120,rate:1.4},
+sora:{t:'sora',hp:65,atk:12,spd:48,rng:44,rate:.9},
+iwa:{t:'riku',hp:220,atk:16,spd:20,rng:46,rate:1.7},
+kurage:{t:'mizu',hp:110,atk:14,spd:26,rng:140,rate:1.8},
+kaze:{t:'sora',hp:110,atk:13,spd:84,rng:42,rate:.6},
+boss:{t:null,hp:750,atk:42,spd:18,rng:70,rate:1.9,area:1}
+};
+// m=てきの つよさ  ev=てきが 出る 間(秒)  hp=城の たいりょく
+const STAGE=[
+{n:'はらっぱ',e:['riku'],m:2.14,ev:4.4,hp:380,sky:'#a8e6f5',far:'#7fd08a',gr:'#5cb85c',de:'flower',get:'owl'},
+{n:'かわべ',e:['mizu'],m:1.9,ev:4,hp:560,sky:'#bdeffa',far:'#4fb8d8',gr:'#e8cf86',de:'reed',get:'kappa'},
+{n:'くもの おか',e:['sora','riku'],m:2.54,ev:3.7,hp:800,sky:'#ffd9e6',far:'#ffffff',gr:'#f3a8c4',de:'cloud',get:'elephant'},
+{n:'よるの もり',e:['riku','mizu','iwa'],m:1.34,ev:3.4,hp:1100,sky:'#3d3a7c',far:'#2a5a5c',gr:'#2f7a5a',de:'tree',get:'unicorn',boss:1},
+{n:'ゆきやま',e:['mizu','sora','kurage'],m:1.34,ev:3.2,hp:1400,sky:'#8fc4f0',far:'#e9f5ff',gr:'#ffffff',de:'pine',get:'kraken'},
+{n:'あらしの うみ',e:['mizu','kurage','kaze'],m:0.84,ev:3,hp:1800,sky:'#5c7fa8',far:'#2e6590',gr:'#d9c07c',de:'reed',get:'phoenix',boss:1},
+{n:'かざん',e:['riku','iwa','sora','kaze'],m:2.02,ev:2.8,hp:2200,sky:'#ffb37a',far:'#a8432f',gr:'#7a3b3b',de:'rock',get:'dragon',boss:1},
+{n:'もやの くに',e:['riku','mizu','sora','iwa','kurage'],m:1.9,ev:2.6,hp:2800,sky:'#8a6bb8',far:'#5b3f85',gr:'#a98bd0',de:'rock',get:'yeti',boss:2},
+{n:'くもの うえ',e:['sora','kaze','riku'],m:1.34,ev:2.6,hp:3200,sky:'#ffe3a8',far:'#ffffff',gr:'#ffc9dc',de:'cloud',get:'lion'},
+{n:'つきの うら',e:['iwa','riku','kurage'],m:1.0,ev:2.5,hp:3600,sky:'#241c4a',far:'#4a4478',gr:'#c9c6dd',de:'rock',get:'tengu',boss:1},
+{n:'ほしの はま',e:['kurage','mizu','kaze','sora'],m:1.79,ev:2.5,hp:4000,sky:'#2a3f86',far:'#3aa7c9',gr:'#f4d58d',de:'reed',get:'whale',boss:1},
+{n:'もやの おおもと',e:['iwa','kurage','kaze','riku','sora'],m:1.02,ev:2.8,hp:5200,sky:'#4b1f4f',far:'#2f1436',gr:'#7d3f74',de:'rock',boss:2}
+];
+
+// ステージ13からは じどうで つくる（おなじ 番号なら いつも おなじ ステージ）
+const FIXED=STAGE.length, SA=['きらめく','あれくるう','ねむれる','まぼろしの','ひみつの','こおりつく','もえさかる','さかさまの','ささやく','いにしえの'],
+ SB=[['もり','tree'],['たに','rock'],['みずうみ','reed'],['さばく','rock'],['はなばたけ','flower'],['しま','reed'],['どうくつ','rock'],['ゆきはら','pine'],['とう','cloud'],['みなと','reed'],['こうげん','flower'],['いせき','rock']];
+function ensure(n){while(STAGE.length<n){
+  const i=STAGE.length,k=i-FIXED,[b,de]=SB[k*5%12],h=k*67%360,night=k%3===2,all=['riku','iwa','mizu','kurage','sora','kaze'];
+  const e=[0,1,2,3].slice(0,2+k%3).map(j=>all[(k*5+j*(k%2?1:2)+j)%6]);
+  STAGE.push({n:SA[k*7%10]+' '+b,e:[...new Set(e)],m:+(GROW(i)).toFixed(2),ev:Math.max(2.2,2.7-k*.01),hp:Math.round(5200*GROW(i)/GROW(FIXED)*.9/50)*50,
+    sky:`hsl(${h},${night?45:75}%,${night?28:80}%)`,far:`hsl(${(h+40)%360},45%,${night?38:62}%)`,gr:`hsl(${(h+95)%360},45%,${night?44:60}%)`,de,boss:(i+1)%5===0?2:k%2})}}
+const GROW=i=>1+(i-FIXED)*.04+(i-FIXED)**2*.0004; // てきの つよさの のびかた
+const cur=()=>{let i=0;while(sv.stars[i]>0)i++;return i}; // つぎに いどむ ステージ
+
+// ===== イベント =====  a〜b=きかん(月-日)  ch=限定キャラ  en=てき  fall=ふってくる もの。まいとし くりかえす
+const EVENTS=[
+{id:'shogatsu',n:'お正月',a:'01-01',b:'01-07',ch:'hatsuzuru',en:['riku','sora','iwa'],fall:'gold',sky:'#ffd9b8',far:'#8fb8d8',gr:'#f4f0e4',c:['#c8203a','#6a0a1c'],d:'あけまして おめでとう！ 新年の はつ攻め。'},
+{id:'setsubun',n:'節分',a:'01-28',b:'02-03',en:['riku','iwa'],fall:'bean',sky:'#cfe3ea',far:'#7a9a8a',gr:'#d8c090',c:['#b0562a','#4a1c0c'],d:'もやを まめで おいだそう。おには そと！'},
+{id:'valentine',n:'バレンタイン',a:'02-07',b:'02-14',en:['mizu','sora'],fall:'heart',sky:'#ffd0e0',far:'#e88aa8',gr:'#8a4a3a',c:['#c8306a','#5a0f30'],d:'チョコの 国に もやが でた！'},
+{id:'hina',n:'ひなまつり',a:'02-24',b:'03-03',en:['sora','kaze'],fall:'petal',sky:'#ffe8ee',far:'#f7a8c0',gr:'#b8d878',c:['#c84a7a','#5c1a3a'],d:'ももの 花が さく 丘を まもろう。'},
+{id:'sotsugyo',n:'卒業',a:'03-10',b:'03-25',en:['riku','mizu'],fall:'gold',sky:'#d8ecff',far:'#8ab0d8',gr:'#b8d890',c:['#2a5aa8','#0e2450'],d:'卒業 おめでとう！ おもいでの 校庭で さいごの 攻め。'},
+{id:'nyugaku',n:'入学式',a:'04-01',b:'04-14',ch:'sakurakoma',en:['riku','sora','kaze'],fall:'petal',sky:'#bfe6ff',far:'#ffb8d0',gr:'#a8d870',c:['#d84a80','#5a1438'],d:'入学・入園 おめでとう！ さくらの 学校へ とつげき。'},
+{id:'kodomo',n:'こどもの日',a:'04-28',b:'05-06',ch:'koiryu',en:['mizu','sora','kurage'],fall:'leaf',sky:'#9fdcff',far:'#6cc07a',gr:'#a0d860',c:['#1f7ab8','#0a2a50'],d:'こいのぼりが およぐ 空の 下で 力くらべ。'},
+{id:'tsuyu',n:'つゆ',a:'06-10',b:'06-25',en:['mizu','kurage'],fall:'rain',sky:'#9ab4c8',far:'#6a8ab0',gr:'#7aa880',c:['#3a6aa0','#142a4a'],d:'雨の日も げんきに 攻めよう。'},
+{id:'tanabata',n:'七夕',a:'07-01',b:'07-07',en:['sora','kaze'],fall:'star',sky:'#1c2560',far:'#3a4a9a',gr:'#3a7a5a',c:['#3a3aa8','#10103c'],d:'天の川の むこうへ ねがいを とどけよう。'},
+{id:'natsu',n:'夏まつり',a:'07-20',b:'08-31',ch:'kabuto',en:['riku','iwa','kaze'],fall:'fire',sky:'#1e2450',far:'#3a3a6a',gr:'#8a6a4a',c:['#d8501e','#4a1408'],d:'花火が あがる 夜。やたいの むこうに もやの 城！'},
+{id:'tsukimi',n:'お月見',a:'09-15',b:'09-30',en:['sora','iwa'],fall:'leaf',sky:'#2a2a5a',far:'#4a4a7a',gr:'#b8a050',c:['#8a6a1a','#2c2008'],d:'まんまるの 月の 下で、だんごを まもれ。'},
+{id:'halloween',n:'ハロウィン',a:'10-17',b:'10-31',ch:'kurohyou',en:['riku','sora','kurage'],fall:'gold',sky:'#3a1a5a',far:'#5a2a6a',gr:'#6a4a3a',c:['#8a2ab0','#2a0a3c'],d:'おかしを くれなきゃ 攻めちゃうぞ！'},
+{id:'xmas',n:'クリスマス',a:'12-10',b:'12-25',ch:'tonakai',en:['mizu','riku','iwa'],fall:'snow',sky:'#24407a',far:'#4a78a8',gr:'#f4faff',c:['#1c7a44','#0a2c1c'],d:'プレゼントを とりかえせ！ 雪の 夜の 大さくせん。'},
+{id:'nenmatsu',n:'年末',a:'12-26',b:'12-31',en:['riku','mizu','sora'],fall:'snow',sky:'#3a3a6a',far:'#5a6a9a',gr:'#e4e8f4',c:['#3a4a9a','#12183c'],d:'ことしの もやは ことしのうちに 大そうじ！'}
+];
+const md=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), ymd=d=>d.getFullYear()+'-'+md(d), jp=x=>x.split('-').map(Number).join('月')+'日';
+const evNow=()=>{const t=md(new Date());return EVENTS.find(e=>e.a<=t&&t<=e.b)}, evNext=()=>{const t=md(new Date());return EVENTS.find(e=>e.a>t)||EVENTS[0]};
+const allDay=()=>['12-31','01-01'].includes(md(new Date())), allId=()=>{const d=new Date();return 'all'+(d.getMonth()?d.getFullYear():d.getFullYear()-1)};
+const evSt=e=>{const id=e.id+new Date().getFullYear();return sv.ev[id]=sv.ev[id]||{n:0,g:0}};
+// イベントステージの ごほうび（クリアした かいすう）
+const evPrize=e=>[[1,{tix:2}],[3,e.ch?{ch:e.ch}:{tix:3}],[5,{balls:5}],[10,{tix:5}]];
+// デイリーの ごほうび（7日で 1しゅう。休んでも つづきから）
+const DAILY=[{nuts:100},{tix:1},{nuts:200},{balls:3},{tix:2},{nuts:300},{tix:3,balls:5}];
+const canDaily=()=>sv.daily.d!==ymd(new Date());
+function give(p){if(p.nuts)sv.nuts+=p.nuts;if(p.tix)sv.tix+=p.tix;if(p.balls)sv.balls+=p.balls;if(p.ch)return getCh(p.ch);return ''}
+function getCh(k){if(!sv.own.includes(k)){sv.own.push(k);if(sv.team.length<7)sv.team.push(k);return `${ALLY[k].n}が なかまに なった！`}if(over(k)){sv.balls+=3;return '攻め玉 3こに かわった！'}sv.lv[k]=lv(k)+1;return `${nm(k)}が レベル${lv(k)}に なった！`}
+const prize=p=>[p.nuts&&`${NUT}${p.nuts}`,p.tix&&`${TICK}${p.tix}`,p.balls&&`${BALL}${p.balls}`,p.ch&&ALLY[p.ch].n].filter(Boolean).join(' ');
+
+// ===== 3. セーブ（この ブラウザの 中だけ） =====
+const KEY='semekko-save-1', fresh=()=>({nuts:0,stars:[],lv:{},own:['kawasemi','kawauso','rabbit','dog','penguin'],team:['kawasemi','kawauso','rabbit','dog','penguin'],mute:false,name:'',rivals:[],vwin:0,pity:0,pulls:0,balls:0,tix:0,daily:{d:'',n:0},ev:{},gfree:{}});
+let sv=fresh();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.own))sv={...sv,...o};STAGE.forEach((s,i)=>{if(sv.stars[i]&&s.get&&!sv.own.includes(s.get))sv.own.push(s.get)});for(const k of MAIN)if(!sv.own.includes(k)){sv.own.push(k);if(sv.team.length<7)sv.team.push(k)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
+ensure(sv.stars.length+8);
+const lv=k=>sv.lv[k]||1, EVO=5,isEvo=k=>lv(k)>=EVO,nm=k=>isEvo(k)?ALLY[k].e:ALLY[k].n,pow=k=>(1+.12*(lv(k)-1))*(isEvo(k)?1.25:1), upCost=k=>20*lv(k), CAP=20, // きのみで 上げられるのは ここまで。20からは 攻め玉
+ ballCost=k=>1+Math.floor((lv(k)-CAP)/10), over=k=>lv(k)>=CAP, canUp=k=>over(k)?sv.balls>=ballCost(k):sv.nuts>=upCost(k);
+
+// ===== 4. ページ =====
+const tag=t=>`<span class="tag ${t}">${TYPE[t]}</span>`;
+function land(s,w=300,h=130){ // ステージの ちいさな 絵
+  const g=h*.72;return `<rect width="${w}" height="${h}" fill="${s.sky}"/><circle cx="${w*.8}" cy="${h*.24}" r="${h*.12}" fill="#fff6c9"/><path d="M0 ${g}Q${w*.18} ${h*.28} ${w*.4} ${g}T${w} ${h*.5}V${h}H0z" fill="${s.far}"/><path d="M0 ${g}Q${w*.5} ${h*.6} ${w} ${g}V${h}H0z" fill="${s.gr}"/>`}
+// ===== イベント中の もよう（サイトの 背景・トップの 絵・バトル） =====
+const PIECE={snow:'<circle r="7" fill="#fff"/>',petal:'<ellipse rx="10" ry="6" fill="#ffa3c4" transform="rotate(30)"/>',gold:'<path d="M-7-5H7V5H-7z" fill="#ffc21a" transform="rotate(25)"/>',bean:'<ellipse rx="8" ry="6" fill="#d8a860"/>',heart:'<path d="M0 9C-18-4-8-15 0-6 8-15 18-4 0 9z" fill="#ff5a86"/>',leaf:'<path d="M-11 0Q0-11 11 0 0 11-11 0z" fill="#6cc05a"/>',rain:'<path d="M0-11Q9 4 0 8-9 4 0-11z" fill="#6ab0f0"/>',star:'<path d="M0-10l3 7 7 .6-5.400 4.600 1.700 7.200L0 5.600-6.300 9.400l1.700-7.200L-10-2.400-3-3z" fill="#ffd43b"/>',fire:'<g fill="none" stroke="#ff8a3a" stroke-width="3" stroke-linecap="round"><path d="M0-6V-14M0 6V14M6 0H14M-6 0H-14M4-4l6-6M-4 4l-6 6M-4-4l-6-6M4 4l6 6"/></g>'};
+function theme(){const e=evNow(),b={set background(v){document.documentElement.style.setProperty('--pbg',v||'var(--sun)')}};document.body.classList.toggle('ev',!!e);if(!e){b.background='';return}
+  const t=`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="200" viewBox="0 0 220 200"><g opacity=".42"><g transform="translate(22 22) rotate(-10 30 20) scale(1)" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${HATS[e.id]}</g><g transform="translate(132 122) rotate(12 30 20) scale(1)" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${HATS[e.id]}</g></g><g opacity=".85">${[[150,40],[60,120],[196,88],[18,178],[106,86],[96,176]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?.7:1})">${PIECE[e.fall]}</g>`).join('')}</g></svg>`;
+  b.background=`url("data:image/svg+xml,${encodeURIComponent(t)}") color-mix(in srgb, ${e.c[0]} 26%, #fff)`}
+function dress(e){ // トップの 絵
+  const deco=DECO[e.id]?[[60,362,1.5],[690,372,1.2],[1060,360,1.4]].map(([x,y,z])=>`<g transform="translate(${x} ${y}) scale(${z})">${G(DECO[e.id])}</g>`).join(''):'';
+  const far=`fill="#58c4a6"></path>`,mid=`fill="#ffe98a"></path>`,near=`fill="#ffd43b"></path>`;
+  let h=$('scene').innerHTML.replace('fill="#8fe0ee"',`fill="${e.sky}"`).replace(far,`fill="${e.far}"></path>`).replace(mid,`fill="${e.gr}"></path>${deco}`).replace(near,`fill="${e.gr}"></path><path d="M0 590Q400 530 1200 570v90H0z" fill="#2b1a3d" opacity=".1"></path>`);
+  h+=[[822,467],[912,502],[970,330]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${HATS[e.id]}</g>`).join('');
+  h+=[...Array(e.fall==='fire'?7:26)].map((_,i)=>e.fall==='fire'?`<g transform="translate(${90+i*170} ${70+i*67%130}) scale(${2.400+i%3})">${PIECE.fire}</g>`:`<g transform="translate(${i*47%1200} 0)"><g class="fall" style="animation-duration:${7+i*3%6}s;animation-delay:-${i*1.700%12}s"><g transform="translate(0 ${calm.matches?i*83%600:0}) scale(${.7+i%3*.25})">${PIECE[e.fall]}</g></g></g>`).join('');
+  $('scene').innerHTML=h}
+function drawHome(){
+  const put=(k,x,y,z,d)=>`<g transform="translate(${x} ${y}) scale(${z})"><g class="bob" style="animation-delay:-${d}s">${G(ART[k])}</g></g>`;
+  const sh=(x,y,q)=>`<ellipse cx="${x}" cy="${y}" rx="${q}" ry="${q*.16}" fill="#2b1a3d" opacity=".18"/>`;
+  const main=(k,x,y,z,d)=>`<g transform="translate(${x} ${y}) scale(${z})"><g class="main" data-m="${k}"><g class="bob" style="animation-delay:-${d}s">${G(ART[k])}</g></g></g>`;
+  $('scene').innerHTML=`<rect width="1200" height="660" fill="#8fe0ee"/><g fill="#fff"><path d="M60 170q-34 0-30-26 6-24 34-18 14-34 48-22 24 8 24 30 30-2 30 20-2 16-24 16zM960 130q-28 0-26-22 6-20 28-14 14-28 42-18 18 6 20 26 26-2 26 16-2 12-20 12z"/></g>
+  <path d="M0 470Q150 350 330 440T700 420t500 10v230H0z" fill="#58c4a6"/><path d="M0 530Q240 450 560 510t640-30v180H0z" fill="#ffe98a"/><path d="M0 590Q400 530 1200 570v90H0z" fill="#ffd43b"/>
+  ${sh(925,545,120)}<g transform="translate(815 318) scale(1.250 1.160)">${G(CASTLE)}</g>
+  ${sh(848,582,44)}${put('m_riku',800,470,.9,.2)}${sh(938,617,44)}${put('m_mizu',890,505,.9,.5)}${put('m_sora',960,330,.75,.7)}
+  ${put('dragon',220,330,1.150,.1)}${put('owl',330,300,.8,.6)}${sh(300,560,50)}${put('elephant',235,445,1,.8)}${sh(365,600,44)}${put('unicorn',310,490,.95,.3)}${sh(760,628,36)}${put('rabbit',712,545,.75,.5)}${sh(415,632,36)}${put('dog',370,545,.78,.1)}
+  ${sh(540,618,86)}${main('kawauso',432,395,1.950,.2)}${main('kawasemi',612,318,1.550,.6)}`}
+const LINE={kawasemi:['いっちばんのりだ〜！','空から 見ると、もやの城が よく見えるよ！','カワウソくん、つぎは どこを 攻める？','あいしょうを かんがえて チームを つくろう！'],kawauso:['この 貝は わたさないぞ〜','おなかが すいた… お魚 たべたいな','げんきアップは はやめが おとく だよ！','みんなで 攻めれば こわくない！']};
+function hint(){const e=evNow(),c=cur();return canDaily()?['kawauso','きょうの プレゼントが とどいてるよ！']:allDay()?['kawasemi','オールガチャ 開催中！ みんな でるよ！']:e&&!evSt(e).g?['kawasemi',e.n+'の プレゼントを もらおう！']:['kawasemi',`ステージ${c+1}を 攻めよう！`]}
+const speak=([k,t])=>{$('say').textContent=`${ALLY[k].n}「${t}」`};
+const ICON={map:`<path d="M10 24l32-12 36 12 32-12v84l-32 12-36-12-32 12z" fill="#b8e08a"/><path d="M42 12v84M78 24v84" fill="none"/><path d="M24 80q20-30 40-10t36-30" fill="none" stroke="${RED}" stroke-dasharray="1 11" stroke-width="7"/><path d="M92 46V14l18 8-18 8" fill="${RED}"/>`,sword:`<path d="M20 12l56 62-10 10L8 24zM100 12L44 74l10 10 58-60z" fill="#e4ecf6"/><path d="M60 92l26-26 8 8-26 26zM60 92L34 66l-8 8 26 26z" fill="#ffd43b"/><path d="M84 84l20 20M36 84l-20 20" stroke-width="12"/>`,gift:`<path d="M14 48h92v60H14z" fill="#12a5bd"/><path d="M6 30h108v22H6z" fill="#4fd0e4"/><path d="M50 30h20v78H50z" fill="#ffd43b"/><path d="M60 30Q20 30 28 12q12-12 32 18 20-30 32-18 8 18-32 18z" fill="${RED}"/>`,help:`<path d="M10 20q26-12 50 4 24-16 50-4v78q-26-12-50 4-24-16-50-4z" fill="#fff4d8"/><path d="M60 24v78" fill="none"/><path d="M24 42h22M24 58h22M74 42h22M74 58h22M74 74h14" stroke="#b09a70"/>`,snd:`<path d="M14 44h22l30-26v84L36 76H14z" fill="#ffd43b"/><path d="M82 40q14 20 0 40M96 28q24 32 0 64" fill="none" stroke="${RED}" stroke-width="8"/>`,mute:`<path d="M14 44h22l30-26v84L36 76H14z" fill="#d8d0e0"/><path d="M82 46l26 28M108 46L82 74" stroke-width="8"/>`};
+const ico=k=>`<svg viewBox="-2 -2 124 120" aria-hidden="true">${G(ICON[k])}</svg>`;
+function drawHub(){const e=evNow(),x=e||evNext(),c=cur();drawHome();if(e)dress(e);$('hub').style.background=e?`color-mix(in srgb, ${e.gr} 90%, ${INK})`:'';speak(hint());
+  $('play').innerHTML=`攻める！<small>ステージ${c+1} ${STAGE[c].n}</small>`;
+  const T=(h,i,n,m,b)=>`<a class="tile ${b?'new':''}" href="#${h}">${i}<span>${n}<small>${m}</small></span></a>`;
+  $('hl').innerHTML=T('daily',ico('gift'),'プレゼント',canDaily()?'きょうの ぶん あるよ':'また あした',canDaily())+T('event',x.ch?pic(x.ch):hat(x.id),'イベント',e?e.n+' 開催中':'つぎは '+x.n,e&&!evSt(e).g)+T('stages',ico('map'),'ステージ',c?`さいこう ${c}`:'えらんで 攻める')+T('howto',ico('help'),'あそびかた','こまったら 見てね');
+  $('hr').innerHTML=T('gacha',pic(allDay()?'kokuenryu':'shishiou'),'ガチャ',allDay()?'オールガチャ 開催中':sv.tix?`チケット ${sv.tix}まい`:'なかまを よぼう',allDay()||sv.tix>0||['riku','mizu','sora'].some(k=>!sv.gfree[k]))+T('friends',my('kawauso'),'なかま',`${sv.own.length} / ${KEYS.length}ひき`)+T('versus',ico('sword'),'たいせん','チームで しょうぶ')+`<button class="tile" id="hsnd" aria-pressed="${!sv.mute}">${ico(sv.mute?'mute':'snd')}<span>おと<small>${sv.mute?'なし':'あり'}</small></span></button>`;
+  $('hsnd').onclick=()=>{sv.mute=!sv.mute;save();mute();drawHub()};nuts()}
+$('play').onclick=()=>start(cur());
+$('say').onclick=()=>chat(MAIN[Math.random()*2|0]);
+function chat(k){speak([k,LINE[k][Math.random()*LINE[k].length|0]]);const g=$('scene').querySelector(`[data-m=${k}]`);g.classList.remove('hop');void g.getBoundingClientRect();g.classList.add('hop');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}ev('out')}
+$('scene').onclick=e=>{const m=e.target.closest('[data-m]');if(m)chat(m.dataset.m)};
+const shut=()=>{location.hash='home'};$('close').onclick=shut;
+addEventListener('click',e=>{if(document.body.classList.contains('open')&&!B&&!$('show').classList.contains('on')&&e.isTrusted&&e.target.isConnected&&!e.target.closest('.view:not(#v-home),#close,#battle,#show,header'))shut()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!B&&!$('show').classList.contains('on')&&document.body.classList.contains('open'))shut()});
+const my=k=>pic(isEvo(k)?k+'+':k);
+const open_=i=>i===0||sv.stars[i-1]>0;
+let from=-1;
+function drawStages(){
+  const c0=cur();ensure(c0+8);const a=from>=0?Math.min(from,Math.max(0,c0-5)):c0>9?c0-5:0,z=Math.max(12,c0+4);
+  $('now').innerHTML=`<button class="go" data-s="${c0}">ステージ${c0+1}を 攻める</button>${c0?`<span>いままでの さいこう：ステージ${c0}</span>`:''}`;
+  $('prev').hidden=a===0;$('prev').onclick=()=>{from=Math.max(0,a-12);drawStages()};
+  $('stagelist').start=a+1;$('stagelist').innerHTML=STAGE.slice(a,z).map((s,j)=>{const i=a+j;const o=open_(i),st=sv.stars[i]||0;
+    return `<li><button data-s="${i}" ${o?'':'disabled'}><svg viewBox="0 0 300 130" aria-hidden="true">${land(s)}${s.e.slice(0,4).map((e,j)=>`<g transform="translate(${232-j*62} 56) scale(.54)">${G(ART['m_'+e])}</g>`).join('')}</svg><span class="tx"><span class="top"><h3>${i+1}. ${s.n}</h3><span class="stars" aria-label="ほし ${st}こ">${o?[1,2,3].map(n=>STAR(n<=st)).join(''):'まだ いけない'}</span></span><span>てき ${[...new Set(s.e.map(e=>FOE[e].t))].map(tag).join(' ')}${s.boss?' ボスも でる':''}</span></span></button></li>`}).join('');
+}
+function bar(n,v){return `<div class="bar">${n}<i><b style="width:${Math.min(100,v)}%"></b></i></div>`}
+function drawFriends(){
+  $('team').innerHTML=[0,1,2,3,4,5,6].map(i=>{const k=sv.team[i];return k?`<div>${my(k)}${nm(k)}</div>`:'<div class="none">あき</div>'}).join('');
+  $('zukan').innerHTML=SHOW.map(k=>{const a=ALLY[k],own=sv.own.includes(k),inT=sv.team.includes(k),p=pow(k);
+    if(!own){const s=STAGE.findIndex(s=>s.get===k);if(a.r)return `<div class="card g lk"><div class="hd">${pic(k)}<div><h3>？？？</h3><span class="rr ${a.r}">${RNAME[a.r]}</span></div></div><p style="text-align:center">${a.r==='EV'?(e=>`イベント「${e.n}」（${jp(e.a)}〜${jp(e.b)}）で 会えるよ。`)(EVENTS.find(e=>e.ch===k)):'ガチャで 会えるかも。'}</p></div>`;return `<div class="card"><div class="hd lock">${pic(k)}<div><h3>？？？</h3>${a.g}</div></div><p>ステージ${s+1}「${STAGE[s].n}」を クリアすると なかまに なるよ。ガチャでも 会えるかも。</p></div>`}
+    return `<div class="card ${a.r?'g':''}"><div class="hd">${my(k)}<div><h3>${nm(k)}</h3>${tag(a.t)} ${a.r?`<span class="rr ${a.r}">${RNAME[a.r]}</span>`:a.g}<br>レベル ${lv(k)}${isEvo(k)?' しんか ずみ':`（あと${EVO-lv(k)}で しんか）`}</div></div><p>${a.d}</p><div>${bar('たいりょく',a.hp*p/8)}${bar('こうげき',a.atk*p)}${bar('はやさ',a.spd)}${bar('とどく',a.rng/1.7)}</div><div class="acts"><button data-t="${k}" class="${inT?'inn':''}" aria-pressed="${inT}">${inT?'チームに いる':'チームに いれる'}</button><button class="lv" data-u="${k}" ${canUp(k)?'':'disabled'}>${over(k)?`とっぱ ${BALL} ${ballCost(k)}`:`つよくする ${NUT} ${upCost(k)}`}</button></div></div>`}).join('');
+}
+const RING=`<svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ffd98a" stroke-width="1.200"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="56"/><path d="M100 12L188 100 100 188 12 100zM38 38H162V162H38z"/>${[...Array(24)].map((_,i)=>`<path d="M100 4v${i%2?5:8}" transform="rotate(${i*15} 100 100)" stroke-width="2.400"/>`).join('')}${[0,45,90,135,180,225,270,315].map(a=>`<circle cx="100" cy="12" r="5" fill="#2b1238" transform="rotate(${a} 100 100)"/>`).join('')}</g></svg>`;
+let gb='riku';const gid=()=>gb==='all'?allId():gb,isFree=()=>!sv.gfree[gid()],rates=()=>gb==='all'?RATE_ALL:RATE,inG=k=>gb==='all'||ALLY[k].t===gb;let gseen='';
+function drawGacha(){
+  if(gb==='all'&&!allDay())gb='riku';if(allDay()&&!gseen){gb='all';gseen=1}
+  const B_=GACHA[gb];$('gate').className='dark '+gb;$('gname').textContent=B_.n;$('gdesc').textContent=B_.d+'。きのみだけで まわせるよ。';
+  $('gtabs').innerHTML=Object.keys(GACHA).filter(k=>k!=='all'||allDay()).reverse().sort((a,b)=>(b==='all')-(a==='all')||Object.keys(GACHA).indexOf(a)-Object.keys(GACHA).indexOf(b)).map(k=>`<button role="tab" data-g="${k}" aria-selected="${k===gb}">${pic(GACHA[k].top[1])}${GACHA[k].n}</button>`).join('');
+  $('trio').innerHTML=RING+B_.top.map(pic).join('');
+  const free=isFree();$('g1').innerHTML=`1かい<span>${free?'はじめは むりょう':NUT+' '+ONE}</span>`;$('g10').innerHTML=`10かい<span>${NUT} ${TEN}</span>`;
+  $('g1').disabled=!free&&sv.nuts<ONE;$('g10').disabled=sv.nuts<TEN;$('gt').innerHTML=`チケットで 1かい<span>${TICK} 1（のこり ${sv.tix}）</span>`;$('gt').disabled=sv.tix<1;$('gt10').hidden=sv.tix<10;$('gt10').innerHTML=`チケットで 10かい<span>${TICK} 10</span>`;
+  $('gmsg').innerHTML=`あと ${PITY-sv.pity}かい いないに かならず「でんせつ」。10かいなら「げきレア」いじょうが 1ぴき きまり。${!free&&sv.nuts<ONE&&!sv.tix?'<br>きのみが たりないよ。ステージで あつめよう！':''}${allDay()?'':'<br>12月31日と 1月1日は、ぜんいんが でる「オールガチャ」が やってくる！'}`;
+  $('odds').innerHTML=['SSR','SR','R','EV','N'].filter(q=>rates()[q]).map(q=>{const l=KEYS.filter(k=>rar(k)===q&&inG(k));return `<section class="s${q}"><h3><span class="rr ${q}">${RNAME[q]}</span><b>${rates()[q]}%</b></h3><div class="m">${l.map(k=>`<div class="${q==='N'||sv.own.includes(k)?'':'no'}">${pic(k)}${q==='N'||sv.own.includes(k)?ALLY[k].n:'？？？'}<br>${(rates()[q]/l.length).toFixed(1)}%</div>`).join('')}</div></section>`}).join('')}
+function roll(min){ // 1ぴき えらぶ
+  sv.pity++;sv.pulls++;let x=Math.random()*100,q='N';for(const t in rates()){if((x-=rates()[t])<0){q=t;break}}
+  if(min&&(q==='R'||q==='N'))q='SR';if(sv.pity>=PITY)q='SSR';if(q==='SSR')sv.pity=0;
+  const l=KEYS.filter(k=>rar(k)===q&&inG(k)),k=l[Math.random()*l.length|0];let m='あたらしい なかま！';
+  if(!sv.own.includes(k)){sv.own.push(k);if(sv.team.length<7)sv.team.push(k)}
+  else if(!over(k)){sv.lv[k]=lv(k)+1;m=lv(k)===EVO?`レベル${EVO}で しんか！`:`レベル${lv(k)}に なった！`}else{sv.balls++;m='攻め玉 1こ ゲット！'}
+  return {k,q,m}}
+let gq=[],gi=0,gt=0,gBack=null;
+function gacha(n,tk){const c=tk?0:n===10?TEN:isFree()?0:ONE;if(sv.nuts<c||tk&&sv.tix<n||$('show').classList.contains('on'))return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(tk)sv.tix-=n;else if(n===1)sv.gfree[gid()]=1;sv.nuts-=c;gq=[];for(let i=0;i<n;i++)gq.push(roll(n===10&&i===9&&!gq.some(g=>g.q!=='N'&&g.q!=='R')));save();gi=0;gBack=document.activeElement;document.body.style.overflow='hidden';orb()}
+function orb(){const g=gq[gi];$('show').className=`dark on ${gb} ${g.q}`;$('show').innerHTML=`${RING}<div class="orb"></div><button class="skip">とばす</button>`;$('show').querySelector('.skip').focus();
+  tone(180,1.1,'sine',.08,g.q==='SSR'?1400:g.q==='SR'?900:600);clearTimeout(gt);gt=setTimeout(reveal,calm.matches?200:1250)}
+function reveal(){clearTimeout(gt);gt=0;const g=gq[gi],a=ALLY[g.k];
+  $('show').innerHTML=`<div class="rays"></div><div class="rev">${pic(g.k)}<span class="rr ${g.q}">${RNAME[g.q]}</span> ${tag(a.t)}<h2>${a.n}</h2><p>${a.d}</p><p>${g.m}</p><div class="pulls"><button data-n>${gi+1<gq.length?`つぎへ（${gi+1}/${gq.length}）`:gq.length>1?'けっかを 見る':'とじる'}</button></div></div>${gq.length>1?'<button class="skip">とばす</button>':''}`;
+  $('show').querySelector('[data-n]').focus();ev(g.q==='R'||g.q==='N'?'out':'win')}
+function closeShow(){clearTimeout(gt);gt=0;$('show').className='dark';$('show').innerHTML='';document.body.style.overflow='';nuts();drawGacha();gBack?.focus?.()}
+function summary(){clearTimeout(gt);gt=0;$('show').className='dark on '+gb;$('show').innerHTML=`<div style="position:relative"><h2>ガチャの けっか</h2><div class="all">${gq.map(g=>`<div class="${g.q}">${pic(g.k)}<b>${ALLY[g.k].n}</b><br>${g.m.replace('あたらしい なかま！','はじめて！')}</div>`).join('')}</div><div class="pulls"><button data-x>とじる</button></div></div>`;$('show').querySelector('[data-x]').focus({preventScroll:true});$('show').scrollTop=0}
+function drawHow(){
+  $('steps').innerHTML=[['rabbit','なかまを だす','げんきは かってに たまる。カードの かずだけ たまったら、おして だそう。てきを たおしても ふえるよ。'],['dog','じどうで 攻める','なかまは まっすぐ すすんで、てきに 会うと じぶんで こうげきするよ。'],['dragon','「せめろ！」','ゲージが たまったら おす。みんなが 5びょうかん、はやく つよくなる！']].map(([k,h,p])=>`<div>${pic(k)}<h3>${h}</h3><p>${p}</p></div>`).join('');
+  const n=(k,x,y,t,c)=>`<g transform="translate(${x} ${y})">${G(ART[k])}</g><rect x="${x+18}" y="${y+114}" width="84" height="32" rx="16" fill="${c}"/><text x="${x+60}" y="${y+136}" text-anchor="middle" fill="#fff" font-size="18">${t}</text>`;
+  $('tri').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l10 5-10 5z" fill="${RED}"/></marker></defs><g fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" marker-end="url(#ah)"><path d="M310 90Q385 120 400 200" marker-end="url(#ah)"/><path d="M325 320H160" marker-end="url(#ah)"/><path d="M78 205Q95 120 168 92" marker-end="url(#ah)"/></g>${n('dog',180,4,'りく','#a8500c')}${n('penguin',340,226,'みず','#0b6f9c')}${n('owl',20,226,'そら','#6a45c9')}`;
+}
+function nuts(){$('nuts').innerHTML=NUT+sv.nuts+' '+BALL+sv.balls+' '+TICK+sv.tix}
+function drawEvent(){const e=evNow(),x=e||evNext(),st=e?evSt(e):{n:0,g:0};
+  $('evbox').style.background=`radial-gradient(ellipse at 70% 40%,${x.c[0]},${x.c[1]})`;
+  $('evbox').innerHTML=`<div class="in"><div><h2>${x.n}${e?'イベント':''}</h2><span class="when">${e?'':'つぎの イベント '}${jp(x.a)}〜${jp(x.b)}</span><p>${x.d}</p>${e?`<div class="acts2"><button class="go" id="evgo">イベントステージ</button><button id="evgift" ${st.g?'disabled':''}>${st.g?'プレゼントは もらったよ':`プレゼント ${TICK}3`}</button></div><p style="margin-bottom:8px">クリア ${st.n}かい</p>`:'<p style="margin:14px 0 8px">はじまったら もらえる もの</p>'}<ol class="track">${evPrize(x).map(([n,p])=>`<li class="${st.n>=n?'ok':''}"><b>${n}かい</b><span>${prize(p)}</span></li>`).join('')}</ol></div><div class="art">${x.ch?pic(x.ch)+`<p style="text-align:center"><span class="rr EV">げんてい</span> ${ALLY[x.ch].n}</p>`:hat(x.id)}</div></div>`;
+  if(e){$('evgo').onclick=()=>start({evt:e});$('evgift').onclick=()=>{if(st.g)return;evSt(e).g=1;sv.tix+=3;save();ev('win');drawEvent();nuts()}}
+  const can=canDaily(),i=sv.daily.n%7,done=can?i:(sv.daily.n-1)%7+1;
+  $('days').innerHTML=DAILY.map((p,j)=>`<li class="${j<done?'ok':can&&j===i?'now':''}"><b>${j+1}日め</b><span>${prize(p)}</span></li>`).join('');
+  $('dget').disabled=!can;$('dget').textContent=can?'きょうの ぶんを もらう':'また あした';
+  $('cal').innerHTML=EVENTS.map(q=>`<li class="${q===e?'on':''}">${hat(q.id)}<span><b>${q.n}</b><br><small>${jp(q.a)}〜${jp(q.b)}${q.ch?'<br>げんてい：'+ALLY[q.ch].n:''}</small></span></li>`).join('')+`<li>${pic('kokuenryu')}<span><b>オールガチャ</b><br><small>12月31日と 1月1日</small></span></li>`}
+$('dget').onclick=()=>{if(!canDaily())return;const p=DAILY[sv.daily.n%7];give(p);sv.daily={d:ymd(new Date()),n:sv.daily.n+1};save();ev('win');$('dmsg').innerHTML=`${prize(p)} を もらったよ！`;drawEvent();nuts()};
+function evResult(b){const e=b.evt,st=evSt(e);if(b.end<0){sv.nuts+=20;save();ev('lose');return box(`<h2>おしい！</h2><p>${NUT} 20こ もらった。もういちど！</p><div class="r"><button class="go" data-a="again">もういちど</button><button data-a="out">もどる</button></div>`)}
+  st.n++;const g=60+Math.min(1500,cur()*15);sv.nuts+=g;const p=evPrize(e).find(([n])=>n===st.n)?.[1],m=p?give(p):'',nx=evPrize(e).find(([n])=>n>st.n);save();ev('win');
+  box(`<h2>${e.n} クリア！</h2><p>${NUT} ${g}こ もらった！（${st.n}かいめ）</p>${p?`<div class="new">${p.ch?my(p.ch):''}<h3>${p.ch?m:prize(p)+' ゲット！'}</h3></div>`:''}${nx?`<p>あと ${nx[0]-st.n}かいで ${prize(nx[1])}</p>`:''}<div class="r"><button class="go" data-a="again">もういちど</button><button data-a="out">もどる</button></div>`)}
+function route(){
+  theme();
+  let h=location.hash.slice(1);if(!['home','stages','gacha','friends','versus','event','daily','howto'].includes(h))h='home';
+  if(B)quit();
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(h==='stages')drawStages();if(h==='gacha')drawGacha();if(h==='versus')drawVs();if(h==='event'||h==='daily')drawEvent();drawHub();document.body.classList.toggle('open',h!=='home');$('v-'+h).scrollTop=0;if(h!=='home')$('close').focus({preventScroll:true});if(h==='friends'){$('note').textContent='';drawFriends()}nuts();scrollTo(0,0);
+}
+
+// ===== 5. バトル（計算） =====
+const W=1120, AX=64, BX=W-74; let B=null;
+function newBattle(i){const s=STAGE[i];return {i,s,u:[],fx:[],t:0,en:35,elv:1,rush:0,gauge:0,cd:{},a:600,amax:600,b:s.hp,bmax:s.hp,next:2.5,boss:s.boss||0,bossLeft:s.boss||0,end:0,shake:0,n:0}}
+function spawn(b,side,k,st,p){
+  const u={side,k,...st,hp:st.hp*p,max:st.hp*p,atk:st.atk*p,x:side>0?AX+20:BX-20,y:(b.n++*37%46)-23,cool:.2,hit:0,at:0,kb:0,half:false,big:k==='m_boss'?1.7:st.big||1};b.u.push(u);return u}
+function summon(b,k){const a=ALLY[k];if(b.end||b.en<a.cost||b.cd[k]>0)return false;b.en-=a.cost;b.cd[k]=a.cd;const l=b.vs?b.L(lv(k)):lv(k);spawn(b,1,k,a,powL(l)).evo=l>=EVO;return true}
+const emax=b=>50+50*b.elv, eup=b=>30+30*b.elv, ELV=6;
+// イベントステージ：つよさは いまの すすみぐあいに あわせる
+function newEvt(e){const c=cur();ensure(c+2);const q=STAGE[Math.max(0,c-1)],b=newBattle(0);b.s={...q,...e,m:q.m*.85,ev:q.ev+.3,hp:Math.round(q.hp*.85),e:e.en,de:'none',get:null,boss:c>3?1:0};b.b=b.bmax=b.s.hp;b.boss=b.bossLeft=b.s.boss;b.evt=e;return b}
+// たいせん：あいて(v)の チームを コンピューターが うごかす
+const powL=l=>(1+.12*(l-1))*(l>=EVO?1.25:1);
+function newVs(v){const b=newBattle(v.bg),L=v.even?()=>20:l=>l,mine=sv.team.map(k=>powL(L(lv(k)))),his=v.team.map(t=>powL(L(t[1]))),avg=x=>x.reduce((p,q)=>p+q,0)/x.length;
+  b.s={...b.s,e:[],boss:0};b.boss=b.bossLeft=0;b.vs=v;b.L=L;b.a=b.amax=b.b=b.bmax=Math.round(1100*Math.max(avg(mine),avg(his)));b.en2=35;b.elv2=1;b.gauge2=0;b.rush2=0;b.cd2={};b.think=1;return b}
+function rival(b,dt){b.en2=Math.min(50+50*b.elv2,b.en2+dt*(6+3*b.elv2)*.94);b.gauge2=Math.min(1,b.gauge2+dt/24);b.rush2=Math.max(0,b.rush2-dt);for(const k in b.cd2)b.cd2[k]-=dt;
+  if((b.think-=dt)>0)return;b.think=.95+Math.random()*.9;
+  const me=b.u.filter(u=>u.side<0).length,op=b.u.length-me;
+  if(b.elv2<5&&me>=2&&me>=op&&b.en2>=30+30*b.elv2){b.en2-=30+30*b.elv2;b.elv2++;return}
+  const can=b.vs.team.filter(t=>!(b.cd2[t[0]]>0)).sort((p,q)=>ALLY[q[0]].cost-ALLY[p[0]].cost),ok=can.filter(t=>ALLY[t[0]].cost<=b.en2),t=me<3||op>me+1?ok[0]:can.find(t=>ALLY[t[0]].cost<=50+50*b.elv2);
+  if(t&&ALLY[t[0]].cost<=b.en2){const a=ALLY[t[0]],l=b.L(t[1]);b.en2-=a.cost;b.cd2[t[0]]=a.cd;spawn(b,-1,t[0],a,powL(l)).evo=l>=EVO}
+  if(b.gauge2>=1&&me>2){b.gauge2=0;b.rush2=5;for(const u of b.u)if(u.side>0)u.kb=.25;ev('boss')}}
+function energyUp(b){if(b.end||b.elv>=ELV||b.en<eup(b))return false;b.en-=eup(b);b.elv++;return true}
+function doRush(b){if(b.end||b.gauge<1)return false;b.gauge=0;b.rush=5;for(const u of b.u)if(u.side<0)u.kb=.25;return true}
+const mul=(a,d)=>!a||!d?1:BEATS[a]===d?1.5:BEATS[d]===a?.75:1;
+function hurt(b,u,n,strong){u.hp-=n;u.hit=.16;b.fx.push({k:'n',x:u.x,y:u.y-(u.big>1?120:70),t:0,v:Math.round(n),s:strong});
+  if(!u.half&&u.hp<u.max/2){u.half=true;u.kb=.22}
+  if(u.hp<=0&&u.rev){u.rev=0;u.hp=u.max*.6;b.fx.push({k:'r',x:u.x,y:u.y,t:0});ev('rev')}}
+function step(b,dt){
+  b.t+=dt;if(b.shake>0)b.shake-=dt;for(const f of b.fx)f.t+=dt;b.fx=b.fx.filter(f=>f.t<.7);if(b.end)return;
+  b.en=Math.min(emax(b),b.en+dt*(6+3*b.elv));b.gauge=Math.min(1,b.gauge+dt/24);b.rush=Math.max(0,b.rush-dt);
+  for(const k in b.cd)b.cd[k]-=dt;
+  if(b.vs)rival(b,dt);else{b.next-=dt;if(b.next<=0){const e=b.s.e[b.n*7%b.s.e.length];spawn(b,-1,'m_'+e,FOE[e],b.s.m);b.next=b.s.ev*(.75+((b.n*53)%50)/100)}}
+  if(b.bossLeft&&b.b<b.bmax*(b.bossLeft===2?.8:.5)){b.bossLeft--;spawn(b,-1,'m_boss',FOE.boss,b.s.m*.75);b.shake=.4;ev('boss')}
+  for(const u of b.u){
+    u.hit-=dt;u.at-=dt;u.cool-=dt;
+    if(u.kb>0){u.kb-=dt;u.x=Math.max(AX+10,Math.min(BX-10,u.x-u.side*130*dt/u.big));continue}
+    const r=(u.side>0?b.rush:b.rush2)>0, inR=b.u.filter(o=>o.side!==u.side&&o.hp>0&&Math.abs(o.x-u.x)<=u.rng+(o.big>1?20:0)).sort((p,q)=>Math.abs(p.x-u.x)-Math.abs(q.x-u.x));
+    const base=Math.abs((u.side>0?BX:AX)-u.x)<=u.rng+22;
+    if(!inR.length&&!base){u.x+=u.side*u.spd*(r?1.6:1)*dt;u.mv=true;continue}
+    u.mv=false;if(u.cool>0)continue;
+    u.cool=u.rate/(r?1.3:1);u.at=.25;const p=u.atk*(r?1.4:1);
+    const tx=inR.length?inR[0].x:(u.side>0?BX:AX);
+    if(u.rng>80){b.fx.push({k:'s',x:u.x,y:u.y,tx,t:0,c:u.k});if(u.r)b.fx.push({k:'m',x:tx,y:u.y,t:0,c:u.k,big:u.big})}
+    if(inR.length)(u.area?inR.slice(0,4):[inR[0]]).forEach(o=>{const m=mul(u.t,o.t);hurt(b,o,p*m,m>1)});
+    else{const n=p;if(u.side>0)b.b-=n;else b.a-=n;b.fx.push({k:'n',x:tx,y:-100,t:0,v:Math.round(n)})}
+    ev('hit');
+  }
+  for(const u of b.u)if(u.hp<=0){b.fx.push({k:'p',x:u.x,y:u.y,t:0,side:u.side});if(u.side<0)b.en=Math.min(emax(b),b.en+(u.k==='m_boss'?60:7));else if(b.vs)b.en2+=7}
+  b.u=b.u.filter(u=>u.hp>0);
+  if(b.b<=0){b.b=0;b.end=1;b.shake=.6}else if(b.a<=0){b.a=0;b.end=-1;b.shake=.6}else if(b.vs&&b.t>=180)b.end=b.b<=b.a?1:-1
+}
+
+// ===== 6. バトル（見た目） =====
+const IMG={};const mk=(id,vb,w,h,s)=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${G(s)}</svg>`);IMG[id]=i};
+for(const k of RARE){const i=new Image();i.src=`img/${k}.webp`;IMG[k]=IMG[k+'+']=i}
+for(const k of NORMAL)ART[k+'+']=evo(k);
+for(const k in ART)mk(k,'-4 -4 128 120',384,360,ART[k]);for(const k in HATS)mk('h_'+k,'-3 -3 66 48',198,144,HATS[k]);for(const k in DECO)mk('d_'+k,'-3 -3 126 120',378,360,DECO[k]);
+mk('fort','0 0 150 200',450,600,FORT);mk('castle','-4 0 168 200',504,600,CASTLE);
+const cv=$('cv'),c=cv.getContext('2d');let sc=1,H=400,V=W,cam=0,bg=null; // V=見える はば（たて長の 画面では ズームする） cam=カメラの 位置
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+// 画面の むき：たて長の スマホなら 回す
+function orient(){const w=innerWidth,h=innerHeight,tall=h>w,touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&w<=600),e=$('battle').classList;e.toggle('turn',tall&&touch);e.toggle('wide',tall&&!touch);e.toggle('small',Math.min(w,h)<520||(tall&&!touch&&w<760))}
+function size(){orient();const r={width:$('field').clientWidth,height:$('field').clientHeight};if(!r.width||!B)return;const d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;V=$('battle').classList.contains('small')?840:760;sc=cv.width/V;H=cv.height/sc;cam=0;bg=paint(B.s)}
+function ground(){return H-Math.min(200,H*.22)}
+function paint(s){
+  const o=document.createElement('canvas');o.width=Math.ceil(W*sc);o.height=cv.height;const x=o.getContext('2d');x.scale(sc,sc);const g=ground();
+  const P=(f,p)=>{x.fillStyle=f;x.fill(new Path2D(p))};
+  x.fillStyle=s.sky;x.fillRect(0,0,W,H);x.fillStyle='#fff6c9';x.beginPath();x.arc(W*.74,g*.36,30,0,7);x.fill();
+  x.globalAlpha=.75;for(const [a,b,q] of [[120,.34,1],[420,.22,.8],[640,.5,.7]]){x.save();x.translate(a,g*b);x.scale(q,q);P('#fff','M-60 20q-20-24 12-28 8-28 36-18 20-12 34 8 34-2 30 22 0 16-20 16z');x.restore()}x.globalAlpha=1;
+  P(s.far,`M0 ${g}V${g-90}Q110 ${g-190} 240 ${g-80}T480 ${g-100}T${W} ${g-70}V${g}z`);
+  const D=(i,f)=>{for(let j=0;j<i;j++){x.save();x.translate(120+j*(W-240)/(i-1),g-34);f(j);x.restore()}};
+  if(s.de==='tree'||s.de==='pine')D(8,j=>{const h=70+j*37%40,q=s.de==='pine';P('#5b3a2a','M-5 0h10v-30h-10z');P(q?'#3f8f7a':'#1d4a44',`M-30-20L0-${h}L30-20z`);if(q)P('#fff',`M-11-${h-22}L0-${h}L11-${h-22}q-11 8-22 0z`)});
+  P(s.gr,`M0 ${H}V${g-34}Q${W/2} ${g-50} ${W} ${g-34}V${H}z`);
+  x.globalAlpha=.12;P(INK,`M0 ${H}V${g+32}Q${W/2} ${g+22} ${W} ${g+32}V${H}z`);x.globalAlpha=1;
+  if(s.de==='flower')D(12,j=>{x.translate(0,(j%3)*34-4);['0 -6','6 -1','3 6','-3 6','-6 -1'].forEach(p=>{const [a,b]=p.split(' ');x.fillStyle=j%2?'#fff':'#ff9ec0';x.beginPath();x.arc(+a,+b,4,0,7);x.fill()});x.fillStyle='#ffd43b';x.beginPath();x.arc(0,0,3.500,0,7);x.fill()});
+  if(s.de==='reed')D(9,j=>{x.strokeStyle='#4f9a4a';x.lineWidth=4;x.lineCap='round';for(const a of [-8,0,8]){x.beginPath();x.moveTo(a/2,6);x.quadraticCurveTo(a/2,-14,a,-26-j%3*5);x.stroke()}});
+  if(s.de==='rock')D(7,j=>{x.scale(.6+j%3*.2,.6+j%3*.2);P('#4b2a45','M-24 8L-14-16 6-22 24 8z');P('#7b5570','M-14-16L6-22 2 8z')});
+  if(s.id){const im=IMG['d_'+s.id];if(im)for(const [a,z] of [[250,130],[560,170],[860,130]])x.drawImage(im,a-z/2,g-36-z*.9,z,z*.95);else D(5,j=>x.drawImage(IMG['h_'+s.id],-34,-44,68,50))}
+  if(s.de==='cloud')D(6,j=>P('#fff','M-30 12q-10-18 10-18 8-14 22-6 20-4 24 12 4 12-10 12z'));
+  return o}
+function falling(t,ty,X,Y0){ // ふってくる もの
+  const n=ty==='rain'?70:ty==='fire'?5:34;for(let i=0;i<n;i++){
+    const v=ty==='rain'?420:26+i*7%30,y=(i*61.7+t*v)%(Y0+20)-10,x=X+((i*97.3+(ty==='rain'?-t*60:Math.sin(t*.8+i)*22+t*8))%V+V)%V;c.save();c.translate(x,y);
+    if(ty==='snow'){c.fillStyle='#ffffffdd';c.beginPath();c.arc(0,0,2+i%4,0,7);c.fill()}
+    else if(ty==='rain'){c.strokeStyle='#e0f0ffaa';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(-3,14);c.stroke()}
+    else if(ty==='fire'){c.restore();c.save();const q=(t*.5+i*.37)%1,cx=X+V*(.12+i*.19),cy=60+i*47%90;c.globalAlpha=1-q;c.strokeStyle=['#ff7a9a','#ffe05a','#6ad8ff','#a8ff8a','#ffb04a'][i];c.lineWidth=4;c.lineCap='round';for(let a=0;a<12;a++){c.beginPath();c.moveTo(cx+Math.cos(a*.5236)*50*q,cy+Math.sin(a*.5236)*50*q);c.lineTo(cx+Math.cos(a*.5236)*(20+60*q),cy+Math.sin(a*.5236)*(20+60*q));c.stroke()}}
+    else{c.rotate(t*(i%2?1:-1)+i);c.fillStyle={petal:'#ffb3cf',gold:['#ffd43b','#e8294a','#fff'][i%3],bean:'#e8c078',heart:'#ff6a8a',leaf:['#7ac860','#f0a040'][i%2],star:'#ffe680'}[ty];c.beginPath();
+      if(ty==='heart'){c.moveTo(0,6);c.bezierCurveTo(-12,-3,-5,-10,0,-4);c.bezierCurveTo(5,-10,12,-3,0,6)}else if(ty==='star'){for(let a=0;a<10;a++)c.lineTo(Math.cos(a*.6283)*(a%2?3:7),Math.sin(a*.6283)*(a%2?3:7))}else if(ty==='gold')c.rect(-4,-3,8,6);else c.ellipse(0,0,6,ty==='bean'?5:3.500,0,0,7);c.fill()}
+    c.restore()}}
+function draw(b){
+  c.setTransform(1,0,0,1,0,0);
+  const front=Math.max(AX,...b.u.filter(u=>u.side>0).map(u=>u.x)),to=Math.max(0,Math.min(W-V,front-V*.5));if(performance.now()>hold)cam+=(to-cam)*.06;
+  if(bg)c.drawImage(bg,-cam*sc,0);c.setTransform(sc,0,0,sc,-cam*sc,0);const g=ground(),dy=(H-g)/115;
+  if(b.shake>0&&!calm.matches)c.translate(Math.sin(b.t*70)*5,0);
+  c.drawImage(IMG.fort,0,g-158,128,170);c.drawImage(IMG.castle,W-146,g-166,150,178);
+  for(const u of [...b.u].sort((p,q)=>p.y-q.y)){
+    const z=96*u.big,fly=u.t==='sora'?24:0,w=u.mv&&!calm.matches?Math.abs(Math.sin(b.t*u.spd*.16+u.y)):0,y=g+u.y*dy+14;
+    c.fillStyle='#2b1a3d33';c.beginPath();c.ellipse(u.x,y,z*.32,z*.07,0,0,7);c.fill();
+    c.save();c.translate(u.x+(u.at>0?u.side*10:0),y-fly-w*8+(fly?Math.sin(b.t*4+u.y)*4:0));if(u.kb>0)c.rotate(-u.side*.25);else if(u.at>0)c.rotate(u.side*.14);
+    if(u.side>0&&b.rush>0){c.fillStyle='#ffd43b99';c.beginPath();c.arc(0,-z*.45,z*.56,0,7);c.fill()}
+    if(u.r&&u.evo){c.fillStyle='#ffe98a66';c.beginPath();c.arc(0,-z*.45,z*.5,0,7);c.fill()}
+    if((u.side>0?b.rush:b.rush2)>0&&u.side<0){c.fillStyle='#ff5a7a88';c.beginPath();c.arc(0,-z*.45,z*.56,0,7);c.fill()}if(u.side<0&&ALLY[u.k])c.scale(-1,1);
+    c.globalAlpha=u.hit>0?.55:1;c.drawImage(IMG[u.evo?u.k+'+':u.k],-z/2,-z*.92,z,z*.94);if(b.hat&&u.k[1]==='_'){const q=z*.52;c.globalAlpha=1;c.drawImage(IMG['h_'+b.hat],-q*.52,-z*.64-q*.5,q,q*.727)}c.restore();
+    if(u.hp<u.max){c.fillStyle=INK;c.fillRect(u.x-24,y-fly-z-6,48,8);c.fillStyle=u.side>0?'#4fe0f5':'#ff7b93';c.fillRect(u.x-22,y-fly-z-4,44*Math.max(0,u.hp/u.max),4)}
+  }
+  for(const f of b.fx){const y=g+(f.y||0)*.8,q=f.t/.7;
+    if(f.k==='n'){c.globalAlpha=1-q;c.font=`${f.s?28:20}px "Mochiy Pop One",sans-serif`;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle=f.s?RED:INK;c.fillStyle=f.s?'#ffd43b':'#fff';c.strokeText(f.v,f.x,y-40-q*34);c.fillText(f.v,f.x,y-40-q*34)}
+    if(f.k==='s'&&f.t<.22){const e=f.t/.22;c.fillStyle={penguin:'#fff',owl:'#d99a5b',dragon:'#ff6a2b',phoenix:'#ffb627',kraken:'#d95fa8',tengu:'#fff',whale:'#5fd0ee',...MAGIC}[f.c]||'#4d9cc0';c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.arc(f.x+(f.tx-f.x)*e,y-46-Math.sin(e*3.1)*18,f.c==='dragon'||f.c==='whale'?16:9,0,7);c.fill();c.stroke()}
+    if(f.k==='m'&&f.t>.1){const e=(f.t-.1)/.6,q2=MAGIC[f.c],R=46*f.big;c.globalAlpha=(1-e)*.85;const gr=c.createRadialGradient(f.x,y-50,2,f.x,y-50,R*(.5+e));gr.addColorStop(0,'#fff');gr.addColorStop(.35,q2);gr.addColorStop(1,q2+'00');c.fillStyle=gr;c.beginPath();c.arc(f.x,y-50,R*(.5+e),0,7);c.fill();
+      if(f.c==='raiko'&&e<.6){c.strokeStyle='#fffbe0';c.lineWidth=7;c.lineJoin='round';c.beginPath();let Y=y-320,X=f.x+30;c.moveTo(X,Y);for(let i=1;i<7;i++)c.lineTo(f.x+(i%2?-18:22)*(1-i/8),Y+i*48);c.stroke()}}
+    if(f.k==='p'){c.globalAlpha=1-q;c.fillStyle=f.side>0?'#fff':'#ffd43b';for(let i=0;i<6;i++){c.beginPath();c.arc(f.x+Math.cos(i*1.050)*50*q,y-40+Math.sin(i*1.050)*50*q,11*(1-q)+2,0,7);c.fill()}}
+    if(f.k==='r'){c.globalAlpha=1-q;c.strokeStyle='#ffb627';c.lineWidth=10;c.beginPath();c.arc(f.x,y-44,20+60*q,0,7);c.stroke()}
+    c.globalAlpha=1}
+  if(b.fall)falling(calm.matches?3:b.t,b.fall,cam,g+30);
+  if(b.rush>0){c.globalAlpha=Math.min(1,b.rush);c.font='44px "Mochiy Pop One",sans-serif';c.textAlign='center';c.lineWidth=12;c.strokeStyle='#fff';c.fillStyle=RED;const y=Math.max(130,g-200);c.strokeText('せめろ！',cam+V/2,y);c.fillText('せめろ！',cam+V/2,y);c.globalAlpha=1}
+}
+const MAGIC={yogarasu:'#8a6cff',raiko:'#ffd83a',hyoukaku:'#7fe0ff',kyubi:'#3a8dff',kokuenryu:'#b03aff',kairyujin:'#2ac8e8',shishiou:'#ff8a2a',sameou:'#4ab8ff',suzaku:'#ff5a2a',tonakai:'#ff5a4a',hatsuzuru:'#ffc83a',sakurakoma:'#ff8ac0',koiryu:'#3ab8ff',kabuto:'#ffb03a',kurohyou:'#a04aff'};
+// 音
+let ac=null,lastHit=0;const tone=(f,d,ty='square',v=.04,to)=>{if(sv.mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)};
+let silent=false;
+function ev(k){if(silent)return;if(k==='hit'){const n=performance.now();if(n-lastHit<90)return;lastHit=n;tone(190,.07,'triangle',.06,90)}if(k==='out')tone(420,.12,'square',.03,760);if(k==='rush')[330,440,660].forEach((f,i)=>setTimeout(()=>tone(f,.16),i*80));if(k==='boss')tone(130,.6,'sawtooth',.05,55);if(k==='rev')tone(500,.4,'sine',.07,1100);if(k==='win')[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22,'square',.045),i*130));if(k==='lose')[392,330,262].forEach((f,i)=>setTimeout(()=>tone(f,.28,'triangle',.07),i*200))}
+
+// ===== 7. バトル（操作） =====
+let hold=0,grab=null;const along=e=>$('battle').classList.contains('turn')?e.clientY:e.clientX;
+cv.onpointerdown=e=>{grab={x:along(e),c:cam};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!grab)return;cam=Math.max(0,Math.min(W-V,grab.c-(along(e)-grab.x)*V/cv.clientWidth));hold=performance.now()+2500};
+cv.onpointerup=cv.onpointercancel=()=>{grab=null};
+let raf=0,last=0,paused=false,speed=1,ended=0;
+function start(i){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  B=i.vs?newVs(i.vs):i.evt?newEvt(i.evt):newBattle(i);$('foe').textContent=B.vs?B.vs.n:B.evt?B.evt.n+'の 城':'もやの城';B.fall=(B.evt||evNow())?.fall;B.hat=(B.evt||evNow())?.id;paused=false;ended=0;$('over').classList.remove('on');$('battle').classList.add('on');document.body.style.overflow='hidden';
+  $('cards').innerHTML=[0,1,2,3,4,5,6].map(j=>{const k=sv.team[j];return k?`<button data-k="${k}" aria-label="${nm(k)} げんき${ALLY[k].cost}">${my(k)}<span class="nm">${ALLY[k].n}</span><span>${ALLY[k].cost}</span><i class="cd"></i></button>`:'<button disabled>あき</button>'}).join('')+'<button id="rush">せめろ！<i class="cd"></i></button>';
+  $('rush').onclick=rush;hold=0;size();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function quit(){cancelAnimationFrame(raf);B=null;$('battle').classList.remove('on');$('over').classList.remove('on');document.body.style.overflow='';drawStages();drawVs();drawEvent();drawHub()}
+function rush(){if(B&&!paused&&doRush(B))ev('rush')}
+function upg(){if(B&&!paused&&energyUp(B))ev('rev')}
+$('upg').onclick=upg;
+function out(k){if(B&&!paused&&summon(B,k))ev('out')}
+function loop(n){
+  if(!B)return;const dt=Math.min(.05,(n-last)/1000);last=n;
+  if(!paused){for(let i=0;i<speed;i++)step(B,dt);draw(B);hud();if(B.end&&(ended+=dt)>1.1)return result()}
+  raf=requestAnimationFrame(loop)}
+function hud(){
+  $('hpA').style.width=B.a/B.amax*100+'%';$('hpB').style.width=B.b/B.bmax*100+'%';
+  $('en').firstChild.style.width=B.en/emax(B)*100+'%';$('en').lastChild.textContent=`げんき ${Math.floor(B.en)} / ${emax(B)}`;
+  const ut=B.elv>=ELV?'げんき さいこう':`げんきアップ ${eup(B)}`;if($('upg').textContent!==ut)$('upg').textContent=ut;$('upg').classList.toggle('no',B.elv>=ELV||B.en<eup(B));
+  for(const e of $('cards').querySelectorAll('[data-k]')){const a=ALLY[e.dataset.k],cd=Math.max(0,B.cd[e.dataset.k]||0);e.classList.toggle('no',B.en<a.cost||cd>0);e.lastChild.style.height=cd/a.cd*100+'%'}
+  $('rush').classList.toggle('no',B.gauge<1);$('rush').lastChild.style.height=(1-B.gauge)*100+'%'}
+function box(h){$('box').innerHTML=h;$('over').classList.add('on');$('box').querySelector('button')?.focus()}
+function pause(){if(!B||B.end||paused)return;paused=true;box('<h2>おやすみちゅう</h2><div class="r"><button class="go" data-a="on">つづける</button><button data-a="again">やりなおす</button><button data-a="out">やめる</button></div>')}
+function result(){
+  const b=B,i=b.i;if(b.vs)return vsResult(b);if(b.evt)return evResult(b);
+  if(b.end<0){const g=25+i*8;sv.nuts+=g;save();ev('lose');return box(`<h2>おしい！</h2><p>${NUT} ${g}こ もらった。なかまを つよくして もういちど！</p><div class="r"><button class="go" data-a="again">もういちど</button><button data-a="friends">つよくする</button><button data-a="out">ステージへ</button></div>`)}
+  const r=b.a/b.amax,par=Math.min(180,75+i*9),st=1+(r>.5)+(b.t<=par),first=!sv.stars[i],got=(first?80:60)+i*(first?25:15)+st*5,k=b.s.get;let nw='';
+  sv.stars[i]=Math.max(sv.stars[i]||0,st);const bl=i<4?0:first?1+Math.floor(i/10)+(b.s.boss===2?3:b.s.boss?1:0):i>=9?1:0;const tk=first&&(i+1)%5===0?1:0;sv.nuts+=got;sv.balls+=bl;sv.tix+=tk;
+  if(k&&!sv.own.includes(k)){sv.own.push(k);if(sv.team.length<7)sv.team.push(k);nw=`<div class="new">${pic(k)}<h3>${ALLY[k].n}が なかまに なった！</h3></div>`}
+  else if(k&&first&&!over(k)){sv.lv[k]=lv(k)+1;nw=`<div class="new">${my(k)}<h3>${nm(k)}が レベル${lv(k)}に なった！</h3></div>`}
+  save();ev('win');const nx=true;ensure(i+8);
+  box(`<h2>${nx?'攻めおとした！':'ぜんぶ クリア！'}</h2><div class="stars" aria-label="ほし ${st}こ">${[1,2,3].map(n=>STAR(n<=st)).join('')}</div><p>${Math.ceil(b.t)}びょうで クリア（${par}びょう いないで ほし +1）<br>${NUT} ${got}こ${bl?` と ${BALL} 攻め玉 ${bl}こ`:''}${tk?` と ${TICK} チケット`:''} もらった！</p>${nw}<div class="r">${nx?'<button class="go" data-a="next">つぎへ</button>':''}<button data-a="friends">なかまを 見る</button><button data-a="out">ステージへ</button></div>`)}
+// ===== たいせんの ページ =====
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=t=>[...t].reduce((p,c)=>(p*31+c.codePointAt(0))%997,7).toString(36);
+// コード＝ SMK + (名前|キャラ番号.レベル,…|たしかめ)。キャラを ふやす ときは ALLY の いちばん うしろに 足すこと
+function encode(){const t=(sv.name||'ななし')+'|'+sv.team.map(k=>KEYS.indexOf(k)+'.'+lv(k)).join(','),u=new TextEncoder().encode(t+'|'+sum(t));return 'SMK'+btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(x){try{const m=x.match(/SMK([\w-]+)/);if(!m)return null;const d=new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))),i=d.lastIndexOf('|'),t=d.slice(0,i);if(sum(t)!==d.slice(i+1))return null;
+  const j=t.lastIndexOf('|'),team=t.slice(j+1).split(',').map(z=>z.split('.').map(Number)).map(([a,l])=>[KEYS[a],l]);
+  if(!team.length||team.length>7||new Set(team.map(z=>z[0])).size!==team.length||team.some(([k,l])=>!k||!Number.isInteger(l)||l<1||l>9999))return null;
+  return {n:[...t.slice(0,j)].slice(0,8).join('')||'ななし',team}}catch(e){return null}}
+const PRAC=[{n:'れんしゅう くん',team:[['dog',3],['rabbit',3],['penguin',3],['owl',3],['elephant',3]]},{n:'幻獣つかい',team:[['ginrou',20],['dog',20],['hyoukaku',20],['griffon',20],['kokuenryu',20],['shishiou',20],['sameou',20]]}];
+const mini=t=>`<div class="mini">${t.map(([k,l])=>`<div>${pic(l>=EVO?k+'+':k)}Lv${l}</div>`).join('')}</div>`;
+function drawVs(){if(document.activeElement!==$('nick'))$('nick').value=sv.name;$('vmy').outerHTML=mini(sv.team.map(k=>[k,lv(k)])).replace('class="mini"','class="mini" id="vmy"');$('code').textContent=encode();
+  $('rivals').innerHTML=[...sv.rivals.map((v,i)=>[v,i]),...PRAC.map((v,i)=>[v,'p'+i])].map(([v,i])=>`<div><h3>${esc(v.n)}</h3>${mini(v.team)}<div class="r"><button class="go" data-v="${i}">たたかう</button>${v.w||v.l?`<span>${v.w||0}しょう ${v.l||0}はい</span>`:''}${typeof i==='number'?`<button class="del" data-del="${i}" aria-label="${esc(v.n)}を けす">けす</button>`:''}</div></div>`).join('')}
+$('nick').oninput=()=>{sv.name=$('nick').value.replace(/[|\n]/g,'').trim();save();$('code').textContent=encode()};
+$('copy').onclick=async()=>{const t='攻めっこ たいせんコード（'+(sv.name||'ななし')+'）\n'+encode();try{await navigator.clipboard.writeText(t);$('cmsg').textContent='コピーしたよ！ LINEなどに はりつけて おくってね。'}catch(e){getSelection().selectAllChildren($('code'));$('cmsg').textContent='コードを えらんだよ。ながおしで コピーしてね。'}};
+$('addr').onclick=()=>{const v=decode($('paste').value);if(!v){$('amsg').textContent='コードが よめなかったよ。ぜんぶ コピーできているか 見てね。';return}
+  const o=sv.rivals.findIndex(q=>q.n===v.n);if(o>=0){v.w=sv.rivals[o].w;v.l=sv.rivals[o].l;sv.rivals.splice(o,1)}sv.rivals.unshift(v);sv.rivals=sv.rivals.slice(0,20);save();$('paste').value='';$('amsg').textContent=`「${v.n}」を とうろくしたよ！ 下から たたかえるよ。`;drawVs()};
+$('rivals').onclick=e=>{const d=e.target.closest('[data-del]'),v=e.target.closest('[data-v]')?.dataset.v;if(d){if(d.dataset.ok){sv.rivals.splice(+d.dataset.del,1);save();drawVs()}else{d.dataset.ok=1;d.textContent='ほんとうに けす'}return}
+  if(v){const p=v[0]==='p',q=p?PRAC[v[1]]:sv.rivals[v];start({vs:{n:q.n,team:q.team,even:$('r-even').checked&&!(p&&v[1]==='0'),bg:Math.random()*8|0,id:p?null:q.n}})}};
+function vsResult(b){const w=b.end>0,q=sv.rivals.find(x=>x.n===b.vs.id),g=w?40:15;if(q){if(w)q.w=(q.w||0)+1;else q.l=(q.l||0)+1}sv.nuts+=g;save();ev(w?'win':'lose');
+  box(`<h2>${w?'たいせんに かった！':'まけちゃった！'}</h2><p>あいて：${esc(b.vs.n)}${b.t>=180?'（じかんぎれ。とりでの のこりで きまったよ）':''}<br>${NUT} ${g}こ もらった！</p><div class="r"><button class="go" data-a="again">もういちど</button><button data-a="out">たいせんへ もどる</button></div>`)}
+$('box').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a,i=B?.vs?{vs:B.vs}:B?.evt?{evt:B.evt}:B?.i;if(!a)return;
+  if(a==='on'){paused=false;$('over').classList.remove('on');last=performance.now()}
+  if(a==='again')start(i);if(a==='next')start(i+1);if(a==='out')quit();if(a==='friends'){quit();location.hash='friends'}};
+$('cards').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k)out(k)};
+$('pause').onclick=pause;$('fast').onclick=()=>{speed=speed===1?2:1;$('fast').textContent=speed+'ばい'};
+const mute=()=>{$('snd').style.textDecoration=sv.mute?'line-through':'';$('snd').setAttribute('aria-pressed',!sv.mute)};$('snd').onclick=()=>{sv.mute=!sv.mute;save();mute()};
+$('now').onclick=$('stagelist').onclick=e=>{const b=e.target.closest('[data-s]');if(b)start(+b.dataset.s)};
+$('zukan').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t,u=e.target.closest('[data-u]')?.dataset.u;let m='';
+  if(t){const j=sv.team.indexOf(t);if(j>=0){if(sv.team.length<2)m='チームには 1ぴき いるよ。';else sv.team.splice(j,1)}else if(sv.team.length>6)m='チームは いっぱい。だれかを はずしてね。';else sv.team.push(t)}
+  if(u&&canUp(u)){const lim=over(u);if(lim)sv.balls-=ballCost(u);else sv.nuts-=upCost(u);sv.lv[u]=lv(u)+1;m=lv(u)===EVO?`${ALLY[u].n}が「${ALLY[u].e}」に しんかした！`:`${lim?'げんかい とっぱ！ ':''}${nm(u)}が レベル${lv(u)}に なった！`;if(lv(u)===EVO)ev('win')}
+  if(t||u){save();drawFriends();nuts();$('note').textContent=m;if(m&&(t||lv(u)===EVO))$('note').scrollIntoView({block:'center'});$('zukan').querySelector(t?`[data-t=${t}]`:`[data-u=${u}]`)?.focus({preventScroll:true})}};
+let sure=0;
+$('gtabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){gb=b.dataset.g;drawGacha();$('gtabs').querySelector(`[data-g=${gb}]`).focus()}};
+$('g1').onclick=()=>gacha(1);$('g10').onclick=()=>gacha(10);$('gt').onclick=()=>gacha(1,true);$('gt10').onclick=()=>gacha(10,true);
+$('show').onclick=e=>{if(e.target.closest('[data-x]'))return closeShow();if($('show').querySelector('[data-x]'))return;
+  if(e.target.closest('.skip')){if(gq.length>1)return summary();return reveal()}
+  if(gt)return reveal();if(gi+1<gq.length){gi++;orb()}else if(gq.length>1)summary();else closeShow()};
+$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='ほんとうに ぜんぶ けす？ もういちど おすと けすよ';setTimeout(()=>{sure=0;$('reset').textContent='さいしょから やりなおす'},4000);return}sv=fresh();save();drawFriends();nuts();scrollTo(0,0)};
+addEventListener('keydown',e=>{if(!B||$('over').classList.contains('on')||e.repeat)return;if(e.key>='1'&&e.key<='7'){const k=sv.team[e.key-1];if(k)out(k)}else if(e.key===' '){e.preventDefault();rush()}else if(e.key==='e'||e.key==='E')upg();else if(e.key==='p'||e.key==='P'||e.key==='Escape')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('resize',()=>{if(B){size();draw(B)}});addEventListener('hashchange',route);
+drawHow();mute();route();
+</script>
+</body>
+</html>
