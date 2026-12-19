@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>攻めっこ</title>
-<meta name="claude:search" content="攻めっこは、動物と想像上の生き物を出して、もやの城を攻めるブラウザゲームです。ホーム、ステージ、ガチャ、なかま図鑑、たいせん、イベント、あそびかたの8つの窓が1つのロビー画面から開き、バトル画面があります。無限に続くステージ、主役のカワセミとカワウソたち60ひきのなかまと、きのみで回すガチャ限定の幻獣40ひき、赤鬼や骸骨竜など8体のボス（だいち・うみ・そらの3種類のガチャ）、りく・みず・そらの相性、攻め玉で上限なく続くレベルアップと進化、チームコードを送り合う対戦、毎日のプレゼント、ガチャチケット、クリスマスや入学式など季節のイベント、バトル中のげんきアップつき。黄色と赤のポップな見た目の、横から攻めるタワーオフェンス型ゲーム。">
+<meta name="claude:search" content="攻めっこは、動物と想像上の生き物を出して、もやの城を攻めるブラウザゲームです。ホーム、ステージ、ガチャ、なかま図鑑、たいせん、イベント、あそびかたの8つの窓が1つのロビー画面から開き、バトル画面があります。無限に続くステージ、主役のカワセミとカワウソたち60ひきのなかまと、きのみで回すガチャ限定の幻獣40ひき、100体のノーマル敵と、赤鬼や骸骨竜など8体のボス（だいち・うみ・そらの3種類のガチャ）、りく・みず・そらの相性、攻め玉で上限なく続くレベルアップと進化、チームコードを送り合う対戦、毎日のプレゼント、ガチャチケット、クリスマスや入学式など季節のイベント、バトル中のげんきアップつき。黄色と赤のポップな見た目の、横から攻めるタワーオフェンス型ゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -262,6 +262,7 @@ kbd{font:700 14px "Zen Maru Gothic",sans-serif;background:#fff;border:2px solid 
     <p>「せめろ！」は、なかまが たくさん いるときに おすと いちばん きく。</p>
     <p>ほしは、クリアで 1つ。とりでを はんぶん いじょう まもると +1、はやく クリアすると もう +1。</p>
     <p>きのみは、なかまを つよくするか、ガチャを まわすかに つかえる。まよったら はじめは つよくする ほうが あんしん。</p>
+    <p>てきは ぜんぶで 100しゅるい。ひとつの ステージに さいこう 10しゅるい でてくる。いろんな タイプの なかまを チームに 入れておこう。</p>
     <p>ボスは とっても つよい。ボスが でる まえに げんきを ためて、あいしょうの いい なかまを そろえよう。</p>
     <p>「攻め玉」は、ステージ5から 先の クリアで もらえる。ボスの ステージなら たくさん！ レベル20を こえて つよくするのに つかうよ。</p>
     <p>たたかいが ながく なりそうなら、はやめに「げんきアップ」。げんきが はやく たまり、たくさん ためられる。</p>
@@ -419,6 +420,137 @@ m_iwa:`<path d="M30 92v16h22V94M66 94v14h24V90" fill="#8c8497"/><path d="M14 60L
 m_kurage:`<path d="M34 70q-12 16 0 36M50 72q-8 18 2 36M68 72q10 16 0 36M84 70q14 14 4 36" fill="none" stroke="#4d9cc0" stroke-width="8"/><path d="M14 66Q16 14 60 14t46 52q-10 12-22 2-12 10-24 0-12 10-24 0-12 10-22-2z" fill="#93e0e6"/><path d="M30 44q4-16 20-20" fill="none" stroke="#fff" stroke-width="6"/><path d="M34 40l12 5M74 40l-12 5" stroke-width="5"/><circle cx="40" cy="52" r="6" fill="${INK}"/><circle cx="66" cy="52" r="6" fill="${INK}"/><path d="M48 64q5-5 10 0" fill="none"/>`,
 m_kaze:`<path d="M14 24Q60 2 106 24q6 18-14 24 8 14-12 22 4 14-18 22 0 12-10 16-6-8-4-18-18-6-14-20-16-8-10-22Q8 42 14 24z" fill="#cbbcf5"/><path d="M20 32q40 16 78 0M30 56q30 12 54 0M42 78q20 8 32 0" fill="none" stroke="#8f74d0"/><path d="M34 40l12 6M72 40l-12 6" stroke-width="5"/><circle cx="42" cy="50" r="5" fill="${INK}"/><circle cx="64" cy="50" r="5" fill="${INK}"/><ellipse cx="53" cy="63" rx="5" ry="6" fill="${INK}"/>`
 });
+// ===== てきの ノーマルキャラ（24しゅぞく × 色・顔・かざり。左むき） =====
+// 目: 0おこり 1ひとつ目 2ねむい 3まんまる 4ギラギラ   かざり: 1炎 2氷 3かみなり 4はっぱ 5つの 6かぶと 7モヒカン 8おうかん 9めがね
+const fe=(x,y,s=0,g=26)=>s===1?ci(x+g/2,y,14,'#fff')+ci(x+g/2-4,y+1,7,INK,ns)+ci(x+g/2-7,y-2,2.5,'#fff',ns)+pa(`M${x-6} ${y-15}L${x+g+6} ${y-19}`,'none','stroke-width="5"'):s===4?pa(`M${x-9} ${y-5}l18 4q-2 9-10 8-8-2-8-12zM${x+g+9} ${y-5}l-18 4q2 9 10 8 8-2 8-12z`,'#ffe04a'):ci(x,y,s===3?10:8,'#fff')+ci(x+g,y,s===3?7:8,'#fff')+ci(x-3,y+1,s===3?3:4,INK,ns)+ci(x+g-3,y+1,s===3?3:4,INK,ns)+(s===2?pa(`M${x-9} ${y-1}a9 9 0 0 1 18 0zM${x+g-9} ${y-1}a9 9 0 0 1 18 0z`,'#8a7a9a'):s===0?pa(`M${x-9} ${y-13}l17 7M${x+g+9} ${y-13}l-17 7`,'none','stroke-width="5"'):'');
+const fx_=(n,x,y)=>['',`<path d="M${x-13} ${y+4}q-6-16 6-26 0 8 6 10 2-14 10-18 2 12 8 18 4 10-6 17z" fill="#ff8a1e"/>`,`<path d="M${x-18} ${y+4}l-3-18 10 8 5-22 9 20 8-12 2 24z" fill="#bff0ff"/>`,`<path d="M${x+2} ${y-28}l-16 20h11l-5 16 19-22h-11l10-14z" fill="#ffe04a"/>`,`<path d="M${x} ${y+4}q-2-12 0-16-16 2-18-12 16-2 18 10 2-14 20-12 0 14-18 14" fill="#6cc05a"/>`,`<path d="M${x-12} ${y+3}Q${x-26} ${y-6} ${x-22} ${y-22}q6 10 18 16zM${x+12} ${y+3}Q${x+26} ${y-6} ${x+22} ${y-22}q-6 10-18 16z" fill="#fff4d0"/>`,`<path d="M${x-24} ${y+7}Q${x-22} ${y-18} ${x} ${y-18}t24 25z" fill="#8a94a8"/><path d="M${x-28} ${y+7}h56" fill="none" stroke-width="7"/><path d="M${x} ${y-18}v-9" fill="none" stroke="${RED}" stroke-width="7"/>`,`<path d="M${x-16} ${y+5}l2-19 7 8 5-20 7 19 8-15 3 27z" fill="#e8294a"/>`,`<path d="M${x-17} ${y+5}l-4-21 11 9 10-16 10 16 11-9-4 21z" fill="#ffd43b"/>`,''][n]||'';
+const gl=(n,x,y,g=26)=>n===9?`<g fill="#2b1a3dcc" stroke-width="3"><rect x="${x-11}" y="${y-7}" width="20" height="14" rx="4"/><rect x="${x+g-11}" y="${y-7}" width="20" height="14" rx="4"/><path d="M${x+9} ${y-3}h${g-20}"/></g>`:'';
+const fm=(x,y,s)=>[pa(`M${x-9} ${y+3}q9-8 18 0`,'none','stroke-width="4"'),pa(`M${x-10} ${y-3}h20l-3 8-4-5-3 5-4-5-3 5z`,'#fff','stroke-width="3"'),pa(`M${x-9} ${y-3}q9 14 18 0z`,'#8a1a30','stroke-width="3"'),pa(`M${x-6} ${y}h12`,'none','stroke-width="4"')][s||0];
+const F=(b,ex,ey_,ez,gx,gy,g,mx,my)=>(c,d,o)=>b(c,d)+fx_(o[0],ex,ey_)+(o[0]===9?gl(9,gx,gy,g):fe(gx,gy,o[1],g))+fm(mx,my,o[2]);
+const RACE={
+moya:F((c,d)=>pa('M24 102Q6 98 10 80 2 62 20 54q0-24 24-24 12-14 30-4 22-2 24 20 18 10 10 30 6 24-18 26-10 8-22 2-12 8-22 2-12 6-22-4z',c)+pa('M30 94q30 12 70-4-2 12-14 12-34 6-56-8z',d,ns),56,28,0,38,66,28,50,86),
+kinoko:F((c,d)=>pa('M36 66h44q12 22 4 40-26 8-50 0-10-20 2-40z','#fff0d8')+pa('M8 66Q10 18 58 16t54 50q-52 12-104 0z',c)+ci(34,44,8,d)+ci(66,32,9,d)+ci(90,54,7,d),58,18,0,46,78,24,56,96),
+iwa2:F((c,d)=>pa('M28 90v18h22V92M66 94v14h24V90',d)+pa('M12 62L24 30l30-12 36 8 20 36-8 34-36 8-44-6z',c)+pa('M24 30l18 12 12-24M90 26L80 44l30 18','none','stroke-width="3"'),56,20,0,36,64,28,48,84),
+kura:F((c,d)=>pa('M34 70q-12 16 0 36M52 72q-8 18 2 36M70 72q10 16 0 36M86 70q14 14 4 36','none',`stroke="${d}" stroke-width="8"`)+pa('M12 66Q14 16 60 16t48 50q-10 12-24 2-12 10-24 0-12 10-24 0-12 10-24-2z',c)+pa('M28 44q4-14 18-18','none','stroke="#fff" stroke-width="6"'),60,18,0,42,52,26,53,66),
+uzu:F((c,d)=>pa('M12 26Q60 4 108 26q6 18-14 24 8 14-12 22 4 14-18 22 0 12-10 16-6-8-4-18-18-6-14-20-16-8-10-22Q6 44 12 26z',c)+pa('M18 34q42 16 82 0M30 58q30 12 56 0M42 80q20 8 32 0','none',`stroke="${d}"`),60,18,0,44,50,24,55,66),
+daikon:F((c,d)=>pa('M44 98l-6 12M70 98l6 12','none','stroke-width="7"')+pa('M58 30c26 0 32 16 28 36-4 24-14 40-28 46-14-6-24-22-28-46-4-20 2-36 28-36z',c)+pa('M58 32Q36 26 34 4q16 2 22 16Q58 4 68-2q8 12 0 22Q78 6 92 10 88 30 58 32z',d)+pa('M32 60L14 52M86 60l16-10','none','stroke-width="6"'),58,30,0,46,56,24,56,76),
+uni:F((c,d)=>pa('M60 110l-8-16-18 12 0-20-22 4 8-20-20-6 16-14-14-16 22-2-2-22 20 10L52 2l16 16 18-14 4 22 22-2-6 20 14 12-16 12 10 18-22-2 0 22-18-10z',d)+ci(58,58,32,c),58,22,0,44,54,26,56,74),
+medama:F((c,d)=>pa('M34 92l-8 16M78 92l8 16M54 98v12','none','stroke-width="7"')+ci(58,56,44,c)+pa('M18 70q38 34 82 0-8 30-42 30T18 70z',d,ns),58,14,0,40,50,34,56,82),
+bakudan:F((c,d)=>pa('M86 24q10-18 20-8','none','stroke-width="6"')+pa('M108 4l4 8 9 2-8 5 2 9-7-5-8 5 2-9-7-6 9-1z','#ffb02e')+el(40,106,13,6,d)+el(76,106,13,6,d)+pa('M76 16l18 14-8 12-20-14z','#8a94a8')+ci(56,64,40,c)+pa('M26 52q6-16 20-20','none','stroke="#fff" stroke-width="6"'),50,28,0,38,62,28,50,82),
+chouchin:F((c,d)=>pa('M60 2v12','none')+pa('M38 14h44v10H38zM40 98h40v10H40z',INK)+pa('M60 22c34 0 42 18 42 38S94 100 60 100 18 80 18 60s8-38 42-38z',c)+pa('M22 44q38 8 76 0M18 62q42 8 84 0M24 82q36 8 72 0','none',`stroke="${d}" stroke-width="3"`)+pa('M54 108q6 8 12 0','none'),60,20,0,44,54,28,56,78),
+robo:F((c,d)=>pa('M34 92v16h16V92M68 92v16h16V92',d)+pa('M26 60h68v34H26z',c)+pa('M26 68L8 78v12M94 68l16 10v12','none','stroke-width="7"')+pa('M22 16h72v44H22z',c)+pa('M44 74h28v10H44z','#4fe0f5')+pa('M86 16V6','none')+ci(86,4,4,RED),52,16,0,42,36,26,53,52),
+hako:F((c,d)=>pa('M12 62h96v44H12z',c)+pa('M18 62l6-12 8 12 8-12 8 12 8-12 8 12 8-12 8 12 8-12 8 12z','#fff','stroke-width="3"')+pa('M12 50Q10 18 34 14h60q16 8 14 34z',c)+pa('M52 12h16v36H52zM52 62h16v22H52z',d)+pa('M12 84h96','none',`stroke="${d}" stroke-width="6"`)+pa('M22 64q-16 10-10 24 8-4 12-20z','#ff6a8a'),60,13,0,36,34,44,60,96),
+omen:F((c,d)=>pa('M96 44q20 4 18 24M96 60q12 8 8 24','none',`stroke="${RED}" stroke-width="6"`)+pa('M58 10c34 0 42 20 40 46-2 28-18 52-40 52S20 84 18 56c-2-26 6-46 40-46z',c)+pa('M24 34q12-10 24-4M70 30q12-4 22 6','none',`stroke="${d}" stroke-width="7"`)+ci(32,76,7,d,ns)+ci(84,76,7,d,ns),58,12,0,42,54,30,56,88),
+kiba:F((c,d)=>pa('M88 60l26-24q4 24-4 28 8 10 4 32z',d)+pa('M50 28q10-20 30-18l-4 20z',d)+pa('M10 66Q22 26 60 26t40 36Q92 98 56 100 18 98 10 66z',c)+pa('M12 72q16 4 36 2-4 14-30 8z','#8a1a30')+pa('M18 72l4 8 5-8 5 8 5-8 5 8','#fff','stroke-width="2.5"')+pa('M64 78q14 4 18 16-14 2-22-8z',d),56,26,0,34,50,26,72,1200),
+yado:F((c,d)=>pa('M34 92l-10 14M48 96l-4 12M64 98l2 12','none',`stroke="#e8743a" stroke-width="7"`)+pa('M48 92Q40 50 70 22q8-10 20-12 2 14 14 26 22 30 4 60-30 8-60-4z',c)+pa('M72 28q18 2 28 14M56 52q26 0 48 14M50 76q28-2 56 8','none',`stroke="${d}"`)+pa('M44 70q-30 0-32 18 14 14 40 8z','#f08a4a')+pa('M14 76Q-2 60 12 50q10 4 8 12 8-6 12 2-4 12-18 12z','#f08a4a'),86,14,0,28,78,18,30,90),
+imo:F((c,d)=>ci(98,90,14,d)+ci(80,82,17,c)+ci(60,86,18,d)+pa('M60 106v4M80 102v7M98 104v5','none','stroke-width="6"')+ci(34,70,27,c)+pa('M26 44Q18 26 10 28M42 44q4-18 14-18','none')+ci(9,28,4,INK)+ci(57,26,4,INK),34,46,0,22,66,22,32,84),
+mushi:F((c,d)=>pa('M40 92l-10 16M60 96v12M80 92l12 14','none','stroke-width="6"')+pa('M26 78Q28 30 72 30t42 50q-44 24-88-2z',c)+pa('M70 30q8 28 2 62','none')+ci(54,56,7,d)+ci(90,54,8,d)+ci(88,78,6,d)+pa('M20 46Q6 38 4 24M30 42q-6-12 0-22','none')+ci(28,68,24,'#4a4058'),54,36,0,18,64,20,24,82),
+karasu:F((c,d)=>pa('M54 100v10M72 100v10','none','stroke="#ffa62b" stroke-width="6"')+pa('M92 74l26-10-8 14 8 8-28 6z',d)+pa('M60 18c30 0 40 22 38 46-2 26-18 38-40 38S22 90 22 64s10-46 38-46z',c)+pa('M70 58q30-4 36 18-12 4-18-2-2 10-12 8-10-8-6-24z',d)+pa('M26 54L0 64l28 8z','#ffa62b'),58,20,0,38,46,24,400,1200),
+kou:F((c,d)=>pa('M36 50Q20 22 0 26q8 12 2 22 10 0 10 12 8-2 12 8 8-2 12 6zM84 50q16-28 36-24-8 12-2 22-10 0-10 12-8-2-12 8-8-2-12 6z',d)+pa('M40 34L34 8l20 16zM80 34l6-26-20 16z',c)+pa('M60 24c24 0 32 16 32 36S82 98 60 98 28 80 28 60s8-36 32-36z',c)+pa('M50 98l-4 10M70 98l4 10','none'),60,24,0,46,56,26,57,76),
+nezu:F((c,d)=>pa('M96 90q24 2 20-24-2-12-12-8','none',`stroke="${d}" stroke-width="5"`)+pa('M40 100v8M78 100v8','none','stroke-width="7"')+pa('M20 80Q30 48 66 46q38 2 38 36 0 20-22 20H36q-14-6-16-22z',c)+ci(62,36,14,c)+ci(62,36,7,d,ns)+ci(34,38,14,c)+ci(34,38,7,d,ns)+pa('M4 76Q14 42 46 44q24 2 22 28-4 18-28 18-22 0-36-14z',c)+ci(5,76,5,INK)+pa('M24 84l-2 8h8l0-7z','#fff','stroke-width="2.5"'),50,44,0,26,64,22,44,82),
+hebi:F((c,d)=>pa('M20 96q0-16 24-16h48q16 0 16 12t-16 14H36q-16 0-16-10zM96 82q16-8 18-22 8 20-8 32z',c)+pa('M34 84q8-26 22-28M60 80q4-14 10-20','none','stroke-width="24"')+pa('M40 84q4-22 22-34','none',`stroke="${c}" stroke-width="18"`)+pa('M48 92l8 8 8-8 8 8 8-8 8 8','none',`stroke="${d}" stroke-width="5"`)+pa('M14 46Q16 18 46 18q32 2 32 28-2 20-30 20-32 0-34-20z',c)+pa('M16 54L2 58M2 58l-6-4M2 58l-4 6','none',`stroke="${RED}" stroke-width="4"`),48,20,0,32,40,24,44,56),
+sabo:F((c,d)=>pa('M28 70Q8 72 8 50q0-8 8-8t8 10q0 8 8 6zM88 62q18 0 18-20 0-8-8-8t-8 10q0 6-6 6z',c)+pa('M58 12c20 0 30 14 30 36v50q-28 14-60 0V48c0-22 10-36 30-36z',c)+pa('M42 24v8M72 24v8M36 84l-4 4M80 84l4 4M58 92v6M52 20v6','none',`stroke="${d}" stroke-width="4"`)+pa('M30 100h56l-4 10H34z','#c8693a'),58,14,0,44,52,26,56,74),
+hone:F((c,d)=>pa('M26 100l66-18M26 82l66 18','none','stroke-width="15"')+pa('M26 100l66-18M26 82l66 18','none',`stroke="${c}" stroke-width="8"`)+pa('M58 10c32 0 44 20 42 40 0 12-8 16-10 20l-2 18H32l-4-18c-4-6-12-10-12-22 0-20 12-38 42-38z',c)+pa('M44 78v10M56 78v10M68 78v10','none','stroke-width="3"')+pa('M56 62l-5 8h10z',d),58,12,0,40,48,32,56,1200),
+haniwa:F((c,d)=>pa('M34 64Q12 60 14 36q8-6 12 2-2 14 12 16zM84 66q20 8 12 26-10 4-12-6 2-8-6-8z',c)+pa('M58 12c20 0 26 14 26 30v66H32V42c0-16 6-30 26-30z',c)+pa('M32 78h52M32 90l8 8 9-8 9 8 9-8 9 8 8-8','none',`stroke="${d}" stroke-width="4"`),58,14,0,46,40,24,56,60)
+};
+// しゅぞく|名前|色|かげ|かざり,目,口|タイプ|やくわり
+const FOES=`moya|ひもや|#ff9a5a|#d86a30|1,0,1|riku|bal
+kinoko|あかきのこ|#e8506a|#fff|0,0,0|riku|bal
+iwa2|こけいわ|#a8a498|#7a766c|4,2,3|riku|tank
+kura|ももくらげ|#ffb0cc|#e07aa0|0,3,2|mizu|shot
+uzu|すなあらし|#ecd08a|#b8924a|0,0,0|riku|fast
+daikon|あばれだいこん|#fff|#5cb85c|0,0,1|riku|bal
+uni|とげうに|#6a5a9a|#3a2c60|0,4,1|mizu|bal
+medama|ぎょろめ|#8ad0a0|#5aa070|0,1,3|riku|bal
+bakudan|ころころ ばくだん|#4a4658|#2e2a3a|0,0,1|riku|pow
+chouchin|あかちょうちん|#f0604a|#a83020|0,1,2|sora|bal
+robo|ポンコツ ロボ|#a8b8c8|#78889a|0,3,3|riku|bal
+hako|びっくり はこ|#b8763a|#ffd43b|0,4,9|riku|pow
+omen|しろめん|#fff8ec|#e8294a|0,2,3|sora|shot
+kiba|きばうお|#5a9ad0|#3a6a9a|0,0,9|mizu|fast
+yado|やどっこ|#f0d0a0|#b88a50|0,0,9|mizu|tank
+imo|みどりむし|#8ad05a|#62a83a|0,3,0|riku|swarm
+mushi|てんてんむし|#f05a4a|#4a2430|0,0,0|sora|swarm
+karasu|いたずらがらす|#4a4468|#322c4c|0,0,9|sora|fast
+kou|こもりん|#8a6ac0|#5a3f90|0,4,1|sora|swarm
+nezu|ちょろねずみ|#a8a0b0|#e8a0b0|0,0,1|riku|swarm
+hebi|にょろへび|#7ac060|#3f7a34|0,4,9|riku|fast
+sabo|とげさぼ|#5cb870|#e8ffd8|0,0,0|riku|shot
+hone|カタカタほね|#f4f0e4|#6a6478|0,3,9|sora|bal
+haniwa|はにわん|#e0a070|#a86a40|0,3,2|riku|tank
+moya|こおりもや|#b8ecff|#7ac4e8|2,2,0|mizu|tank
+kinoko|どくきのこ|#8a5ac8|#b8f04a|9,0,1|riku|shot
+iwa2|ようがんいわ|#5a4248|#3a262c|1,4,1|riku|pow
+kura|でんきくらげ|#ffe86a|#e0b020|3,0,1|mizu|shot
+uzu|ゆきあらし|#e4f6ff|#9accf0|2,0,1|mizu|fast
+daikon|おこりにんじん|#ff9040|#4aa04a|9,0,1|riku|fast
+uni|きんうに|#ffc83a|#c88a1a|8,0,0|mizu|tank
+medama|あかめだま|#f08a8a|#c05a60|5,1,1|sora|pow
+bakudan|ひのたま ばくだん|#e0503a|#a02c20|9,0,2|sora|pow
+chouchin|あおちょうちん|#5a9af0|#2a5ab8|1,0,1|sora|shot
+robo|レッドロボ|#e8605a|#a83a3a|3,4,1|riku|shot
+hako|たからの ミミック|#8a4ac0|#ffd43b|8,0,9|riku|tank
+omen|おにのめん|#e8503a|#7a1a10|5,4,1|sora|pow
+kiba|あかきば|#f0705a|#b04030|7,4,9|mizu|fast
+yado|こおりやど|#a8e0f8|#5aa8d0|2,0,9|mizu|tank
+imo|どくいもむし|#a070d8|#7848b0|5,4,1|riku|shot
+mushi|みずたまむし|#4ab0e8|#fff|0,3,2|mizu|swarm
+karasu|しろがらす|#f0f0f8|#c0c4d8|9,0,9|sora|shot
+kou|ひこうもり|#f08a4a|#b85020|1,0,1|sora|fast
+nezu|どろぼうねずみ|#6a6078|#c890a0|9,0,2|riku|fast
+hebi|すなへび|#e0c07a|#a8843c|5,2,9|riku|pow
+sabo|はなさぼ|#48a88a|#ffd0e0|4,2,2|riku|tank
+hone|しょうぐんほね|#e8e4d0|#5a5468|6,0,9|sora|pow
+haniwa|よろいはにわ|#c88a5a|#7a4a28|6,0,3|riku|tank
+moya|かみなりもや|#ffe070|#d8a828|3,0,1|sora|fast
+kinoko|ゆききのこ|#d0f0ff|#7ac0e8|2,2,0|mizu|tank
+iwa2|こおりいわ|#a0dcf4|#68b0d8|2,0,1|mizu|tank
+kura|よるくらげ|#5a5aa8|#8a8ae0|8,4,0|mizu|shot
+uzu|ほのおうず|#ff9a5a|#d84a20|1,4,1|sora|pow
+daikon|なすのすけ|#7a4aa8|#4a8a4a|0,2,3|riku|bal
+uni|ゆきうに|#d8f0ff|#88b8e0|0,3,0|mizu|shot
+medama|あおめだま|#7ab0f0|#4a80c8|9,0,2|mizu|shot
+bakudan|こおりばくだん|#8ad8f8|#4aa0d0|2,0,0|mizu|pow
+chouchin|みどりちょうちん|#7ad08a|#3a8a50|4,3,2|sora|bal
+robo|ゴールドロボ|#f0c040|#b08820|8,0,1|riku|tank
+hako|こおりの はこ|#6ac0e8|#fff|2,3,9|mizu|tank
+omen|きつねめん|#fff|#f08a2a|0,4,0|sora|fast
+kiba|よるきば|#4a4a78|#8a6ae0|5,4,9|mizu|pow
+yado|とげやど|#c86a9a|#8a3a68|7,0,9|mizu|bal
+imo|ひのこいも|#f0803a|#c8501a|1,0,1|riku|swarm
+mushi|きんぴかむし|#f0c030|#a87810|8,0,0|sora|tank
+karasu|ならずからす|#7a3a4a|#54222e|7,4,9|sora|pow
+kou|しろこもりん|#f0ecf8|#b8b0d0|0,2,0|sora|shot
+nezu|きんねずみ|#f0c860|#c88a50|8,3,1|riku|swarm
+hebi|みずへび|#5ab8e0|#2a78a8|0,0,9|mizu|shot
+sabo|サングラサボ|#78b84a|#f4ffd0|9,0,2|riku|bal
+hone|かいぞくほね|#d8e0e8|#4a5468|7,4,9|mizu|pow
+haniwa|ぎんはにわ|#b8c4d4|#78849a|8,2,3|riku|tank
+moya|どくもや|#b088e0|#8050b8|4,4,1|riku|shot
+kinoko|しびれきのこ|#f0d040|#e8703a|3,3,2|sora|shot
+iwa2|むらさき すいしょう|#b080e8|#7a4ab8|8,4,1|riku|tank
+kura|とうめいくらげ|#e8f8ff|#a8d8e8|0,2,0|mizu|swarm
+uzu|くろうず|#6a5a88|#3c3054|5,4,1|sora|fast
+daikon|たまねぎん|#e8b878|#6ab04a|7,0,0|riku|tank
+uni|ほのおうに|#ff7a4a|#b02c1a|1,0,1|riku|pow
+medama|くろめだま|#5a5070|#3a3050|8,1,1|sora|tank
+bakudan|きんぴか ばくだん|#f0b830|#b07a10|8,0,1|riku|pow
+chouchin|おばけちょうちん|#d8c8f0|#8a70b8|5,4,1|sora|pow
+robo|へいたいロボ|#78986a|#506c48|6,0,3|riku|bal
+hako|どくどく はこ|#5a8a4a|#c8f04a|5,4,9|riku|pow
+omen|よるのめん|#5a5488|#ffd43b|9,0,1|sora|shot
+kiba|きんきば|#f0c040|#c08018|8,0,9|mizu|tank
+yado|ほしやど|#8a7ad8|#ffe04a|9,0,9|mizu|shot
+imo|ゆきいも|#e8f4ff|#a8c8e8|2,2,0|mizu|tank
+karasu|にじがらす|#4ab0a0|#e86aa0|8,0,9|sora|fast
+kou|やみこうもり|#4a3a5c|#2c2040|5,0,1|sora|pow
+hebi|ひへび|#f0704a|#a8301a|1,4,9|riku|pow
+sabo|ゆきさぼ|#b8e4e0|#fff|2,3,0|mizu|shot
+hone|ほのおほね|#ffe0b8|#b04a20|1,4,9|sora|pow
+haniwa|まっかはにわ|#e0604a|#8a2a1a|5,4,2|riku|pow`.split('\n').map(l=>l.split('|'));
+FOES.forEach((f,i)=>{ART['m_f'+i]=`<g transform="translate(6 11) scale(.9)">${RACE[f[0]](f[2],f[3],f[4].split(',').map(Number))}</g>`});
+const FROLE={bal:[85,11,36,42,1],fast:[62,11,66,42,.75],tank:[200,15,21,46,1.7],shot:[66,11,30,128,1.6],pow:[112,20,27,46,1.6],swarm:[40,7,58,40,.65]};
+const FKEY=['riku','mizu','sora','iwa','kurage','kaze'];
 const HATS={shogatsu:`<ellipse cx="30" cy="34" rx="24" ry="8" fill="#fff"/><ellipse cx="30" cy="22" rx="16" ry="7" fill="#fff"/><circle cx="30" cy="11" r="7" fill="#ff9a2a"/><path d="M30 5q6-6 10-2-4 5-10 2z" fill="#4caf50"/>`,setsubun:`<path d="M12 40Q4 20 14 4q8 14 12 34zM48 40Q56 20 46 4q-8 14-12 34z" fill="#ffd43b"/>`,valentine:`<path d="M30 40Q4 24 10 10q8-10 20 2 12-12 20-2 6 14-20 30z" fill="#e8294a"/>`,hina:`<circle cx="30" cy="22" r="6" fill="#ffd43b"/><path d="M30 16q-8-14 0-14t0 14M36 20q14-8 14 0t-14 4M34 28q10 12 2 14t-6-14M26 28q-10 12-2 14t6-14M24 20q-14-8-14 0t14 4" fill="#ff9ec0"/>`,sotsugyo:`<path d="M14 24v12q16 8 32 0V24z" fill="#2a3a6a"/><path d="M30 6l28 14-28 14L2 20z" fill="#3a4a8a"/><path d="M50 22v14" stroke="#ffd43b" fill="none"/>`,nyugaku:`<path d="M8 32Q8 6 30 6t22 26z" fill="#ffd43b"/><path d="M2 32q28-8 56 0-4 10-28 8T2 32z" fill="#ffc01a"/><path d="M30 6V2" />`,kodomo:`<path d="M6 36Q6 12 30 12t24 24z" fill="#2a4ab0"/><path d="M22 14Q10 8 8 0q14 2 18 10M38 14Q50 8 52 0q-14 2-18 10" fill="#ffd43b"/><circle cx="30" cy="20" r="5" fill="#ffd43b"/>`,tsuyu:`<path d="M4 30Q8 4 30 4t26 26q-6-6-13 0-6-6-13 0-7-6-13 0-7-6-13 0z" fill="#6aa8f0"/><path d="M30 28v12" fill="none"/>`,tanabata:`<path d="M30 2l8 14 16 2-12 11 3 12-15-6-15 6 3-12L6 18l16-2z" fill="#ffd43b"/>`,natsu:`<ellipse cx="30" cy="32" rx="28" ry="8" fill="#f0c860"/><path d="M14 30Q14 8 30 8t16 22z" fill="#f0c860"/><path d="M14 28q16 7 32 0v-6q-16 7-32 0z" fill="#e8294a"/>`,tsukimi:`<circle cx="18" cy="32" r="9" fill="#fff"/><circle cx="42" cy="32" r="9" fill="#fff"/><circle cx="30" cy="16" r="9" fill="#fff"/>`,halloween:`<path d="M18 32L28 2l12 6-4 6 8 18z" fill="#6a2ab0"/><ellipse cx="30" cy="34" rx="27" ry="6" fill="#6a2ab0"/><path d="M18 30q12 6 25 0l-2-6q-11 5-21 0z" fill="#ff8a1e"/>`,xmas:`<path d="M10 32Q16 4 40 6q14 4 14 20-10-10-14-4l4 10z" fill="#e8294a"/><path d="M6 30q20-8 40 0v9q-20-7-40 0z" fill="#fff"/><circle cx="54" cy="28" r="6" fill="#fff"/>`,nenmatsu:`<path d="M8 32Q12 10 30 8t22 24z" fill="#fff"/><path d="M6 30q24-8 48 0v8q-24-8-48 0z" fill="#12a5bd"/>`};
 const DECO={xmas:`<path d="M52 100h16v14H52z" fill="#7a4a2a"/><path d="M60 8L30 46h14L20 76h16L10 102h100L84 76h16L76 46h14z" fill="#1f8a4a"/><circle cx="50" cy="52" r="5" fill="#ffd43b"/><circle cx="70" cy="64" r="5" fill="#e8294a"/><circle cx="42" cy="84" r="5" fill="#4fd0ea"/><circle cx="78" cy="90" r="5" fill="#ffd43b"/><path d="M60 0l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#ffd43b"/>`,nyugaku:`<path d="M6 112V56h108v56z" fill="#fff4d8"/><path d="M0 58l16-18h88l16 18z" fill="#c8503a"/><path d="M42 112V34l18-16 18 16v78z" fill="#fffaf0"/><circle cx="60" cy="44" r="9" fill="#fff"/><path d="M60 38v6h5" fill="none" stroke-width="3"/><path d="M52 112V84h16v28z" fill="#8a5a2b"/><path d="M16 68h12v12H16zM92 68h12v12H92zM16 90h12v12H16zM92 90h12v12H92z" fill="#9fdcff"/>`,shogatsu:`<path d="M36 112V40l16-12v84zM68 112V40L84 28v84zM50 112V22l18-14v104z" fill="#7ac060"/><path d="M28 112V88h64v24z" fill="#d8b070"/><path d="M28 98h64" fill="none"/><circle cx="60" cy="90" r="9" fill="#ff9a2a"/>`,kodomo:`<path d="M12 114V4" fill="none"/><path d="M14 12h70l16 12-16 12H14z" fill="#2a2a3a"/><path d="M14 46h58l14 10-14 10H14z" fill="#e8294a"/><path d="M14 76h46l12 9-12 9H14z" fill="#2a8ae0"/><circle cx="26" cy="24" r="6" fill="#fff"/><circle cx="26" cy="56" r="5" fill="#fff"/><circle cx="24" cy="85" r="4" fill="#fff"/>`,natsu:`<path d="M10 112V50h100v62z" fill="#e8c890"/><path d="M4 52L18 24h84l14 28z" fill="#e8294a"/><path d="M32 52l6-28h14l-3 28zM68 52l-2-28h14l7 28z" fill="#fff"/><path d="M22 70h76v22H22z" fill="#5a3a2a"/><ellipse cx="18" cy="66" rx="8" ry="11" fill="#ff8a3a"/><ellipse cx="102" cy="66" rx="8" ry="11" fill="#ff8a3a"/>`,halloween:`<path d="M60 40q-50-8-50 34 0 38 50 38t50-38q0-42-50-34z" fill="#f2801e"/><path d="M54 40q0-18 14-24l6 8q-8 4-8 16z" fill="#4a8a3a"/><path d="M28 70l20-12 2 14zM92 70L72 58l-2 14zM26 82l14 6 8-6 12 8 12-8 8 6 14-6q-10 22-34 22T26 82z" fill="#3a1408"/>`};
 const hat=k=>`<svg viewBox="-3 -3 66 48" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${HATS[k]}</g></svg>`;
@@ -571,14 +703,14 @@ sora:{t:'sora',hp:65,atk:12,spd:48,rng:44,rate:.9},
 iwa:{t:'riku',hp:220,atk:16,spd:20,rng:46,rate:1.7},
 kurage:{t:'mizu',hp:110,atk:14,spd:26,rng:140,rate:1.8},
 kaze:{t:'sora',hp:110,atk:13,spd:84,rng:42,rate:.6},
-b_golem:{n:'岩巨人',t:'riku',hp:980,atk:40,spd:14,rng:80,rate:2.2,area:1,big:2.5,boss:1},
-b_hana:{n:'おばけ大花',t:'mizu',hp:760,atk:38,spd:14,rng:130,rate:1.9,area:1,big:2.5,boss:1},
-b_oogumo:{n:'大蜘蛛',t:'riku',hp:700,atk:46,spd:26,rng:80,rate:1.6,area:1,big:2.5,boss:1},
-b_oni:{n:'赤鬼',t:'riku',hp:850,atk:52,spd:18,rng:84,rate:2,area:1,big:2.5,boss:1},
-b_hydra:{n:'三つ首竜',t:'mizu',hp:900,atk:44,spd:16,rng:110,rate:1.8,area:1,big:2.5,boss:1},
-b_yoroi:{n:'呪いの鎧武者',t:'sora',hp:780,atk:54,spd:22,rng:92,rate:1.7,area:1,big:2.5,boss:1},
-b_honeryu:{n:'骸骨竜',t:'sora',hp:820,atk:48,spd:18,rng:150,rate:2.1,area:1,big:2.5,boss:1},
-b_maou:{n:'もやの大魔王',t:null,hp:1150,atk:58,spd:16,rng:110,rate:2.1,area:1,big:2.5,boss:1},
+b_golem:{n:'岩巨人',t:'riku',hp:1960,atk:80,spd:14,rng:80,rate:2.2,area:1,big:2.5,boss:1},
+b_hana:{n:'おばけ大花',t:'mizu',hp:1520,atk:76,spd:14,rng:130,rate:1.9,area:1,big:2.5,boss:1},
+b_oogumo:{n:'大蜘蛛',t:'riku',hp:1400,atk:92,spd:26,rng:80,rate:1.6,area:1,big:2.5,boss:1},
+b_oni:{n:'赤鬼',t:'riku',hp:1700,atk:104,spd:18,rng:84,rate:2,area:1,big:2.5,boss:1},
+b_hydra:{n:'三つ首竜',t:'mizu',hp:1800,atk:88,spd:16,rng:110,rate:1.8,area:1,big:2.5,boss:1},
+b_yoroi:{n:'呪いの鎧武者',t:'sora',hp:1560,atk:108,spd:22,rng:92,rate:1.7,area:1,big:2.5,boss:1},
+b_honeryu:{n:'骸骨竜',t:'sora',hp:1640,atk:96,spd:18,rng:150,rate:2.1,area:1,big:2.5,boss:1},
+b_maou:{n:'もやの大魔王',t:null,hp:2300,atk:116,spd:16,rng:110,rate:2.1,area:1,big:2.5,boss:1},
 boss:{t:null,hp:750,atk:42,spd:18,rng:70,rate:1.9,area:1}
 };
 // m=てきの つよさ  ev=てきが 出る 間(秒)  hp=城の たいりょく
@@ -598,12 +730,22 @@ const STAGE=[
 ];
 
 // ステージ13からは じどうで つくる（おなじ 番号なら いつも おなじ ステージ）
+// ノーマルの てき＝もとの 6体 ＋ 94体 で 100体
+FOES.forEach((f,i)=>{const [hp,atk,spd,rng,rate]=FROLE[f[6]];FOE['f'+i]={n:f[1],t:f[5],hp,atk,spd,rng,rate};FKEY.push('f'+i)});
+'りくもや,みずもや,そらもや,ごつごついわ,ぷかぷか くらげ,つむじかぜ'.split(',').forEach((n,i)=>FOE[FKEY[i]].n=n);
+// ステージに でる てきの しゅるい：すこしずつ ふえて さいこう 10しゅるい。ステージ19までに 100体 ぜんぶ でてくる
+const MAXKIND=10, KINDS=[2,3,4,5,6,6,7,7,8,8,9,9];let fp=0;
+function foes(i,base){const n=Math.min(MAXKIND,KINDS[i]||MAXKIND),e=[...new Set(base)].slice(0,i<12?2:1);
+  const neu=i<12?n-e.length:6;for(let j=0;j<neu&&e.length<n;j++){const k='f'+(fp<94?fp:(fp*37+i*11)%94);fp++;if(!e.includes(k))e.push(k)}
+  for(let j=0;e.length<n&&j<99;j++){const k=FKEY[(i*29+j*17)%Math.min(100,6+Math.min(fp,94))];if(!e.includes(k))e.push(k)}
+  return e}
+STAGE.forEach((s,i)=>{s.e=foes(i,s.e)});
 const FIXED=STAGE.length, SA=['きらめく','あれくるう','ねむれる','まぼろしの','ひみつの','こおりつく','もえさかる','さかさまの','ささやく','いにしえの'],
  SB=[['もり','tree'],['たに','rock'],['みずうみ','reed'],['さばく','rock'],['はなばたけ','flower'],['しま','reed'],['どうくつ','rock'],['ゆきはら','pine'],['とう','cloud'],['みなと','reed'],['こうげん','flower'],['いせき','rock']];
 function ensure(n){while(STAGE.length<n){
   const i=STAGE.length,k=i-FIXED,[b,de]=SB[k*5%12],h=k*67%360,night=k%3===2,all=['riku','iwa','mizu','kurage','sora','kaze'];
   const e=[0,1,2,3].slice(0,2+k%3).map(j=>all[(k*5+j*(k%2?1:2)+j)%6]);
-  STAGE.push({n:SA[k*7%10]+' '+b,e:[...new Set(e)],m:+(GROW(i)).toFixed(2),ev:Math.max(2.2,2.7-k*.01),hp:Math.round(5200*GROW(i)/GROW(FIXED)*.9/50)*50,
+  STAGE.push({n:SA[k*7%10]+' '+b,e:foes(i,e),m:+(GROW(i)).toFixed(2),ev:Math.max(2.2,2.7-k*.01),hp:Math.round(5200*GROW(i)/GROW(FIXED)*.9/50)*50,
     sky:`hsl(${h},${night?45:75}%,${night?28:80}%)`,far:`hsl(${(h+40)%360},45%,${night?38:62}%)`,gr:`hsl(${(h+95)%360},45%,${night?44:60}%)`,de,get:NEWN[k]||null,boss:(i+1)%5===0?2:k%2})}}
 const GROW=i=>1+(i-FIXED)*.04+(i-FIXED)**2*.0004; // てきの つよさの のびかた
 const cur=()=>{let i=0;while(sv.stars[i]>0)i++;return i}; // つぎに いどむ ステージ
@@ -700,7 +842,7 @@ function drawStages(){
   $('now').innerHTML=`<button class="go" data-s="${c0}">ステージ${c0+1}を 攻める</button>${c0?`<span>いままでの さいこう：ステージ${c0}</span>`:''}`;
   $('prev').hidden=a===0;$('prev').onclick=()=>{from=Math.max(0,a-12);drawStages()};
   $('stagelist').start=a+1;$('stagelist').innerHTML=STAGE.slice(a,z).map((s,j)=>{const i=a+j;const o=open_(i),st=sv.stars[i]||0;
-    return `<li><button data-s="${i}" ${o?'':'disabled'}><svg viewBox="0 0 300 130" aria-hidden="true">${land(s)}${s.e.slice(0,4).map((e,j)=>`<g transform="translate(${232-j*62} 56) scale(.54)">${G(ART['m_'+e])}</g>`).join('')}</svg><span class="tx"><span class="top"><h3>${i+1}. ${s.n}</h3><span class="stars" aria-label="ほし ${st}こ">${o?[1,2,3].map(n=>STAR(n<=st)).join(''):'まだ いけない'}</span></span><span>てき ${[...new Set(s.e.map(e=>FOE[e].t))].map(tag).join(' ')}${s.boss?' ボスも でる':''}</span></span></button></li>`}).join('');
+    return `<li><button data-s="${i}" ${o?'':'disabled'}><svg viewBox="0 0 300 130" aria-hidden="true">${land(s)}${s.e.slice(0,4).map((e,j)=>`<g transform="translate(${232-j*62} 56) scale(.54)">${G(ART['m_'+e])}</g>`).join('')}</svg><span class="tx"><span class="top"><h3>${i+1}. ${s.n}</h3><span class="stars" aria-label="ほし ${st}こ">${o?[1,2,3].map(n=>STAR(n<=st)).join(''):'まだ いけない'}</span></span><span>てき ${[...new Set(s.e.map(e=>FOE[e].t))].map(tag).join(' ')}<br>てき ${s.e.length}しゅるい${s.boss?'・ボスも でる':''}</span></span></button></li>`}).join('');
 }
 function bar(n,v){return `<div class="bar">${n}<i><b style="width:${Math.min(100,v)}%"></b></i></div>`}
 const cardOf=k=>{const a=ALLY[k],own=sv.own.includes(k),inT=sv.team.includes(k),p=pow(k);
@@ -781,7 +923,7 @@ function spawn(b,side,k,st,p){
 function summon(b,k){const a=ALLY[k];if(b.end||b.en<a.cost||b.cd[k]>0)return false;b.en-=a.cost;b.cd[k]=a.cd;const l=b.vs?b.L(lv(k)):lv(k);spawn(b,1,k,a,powL(l)).evo=l>=EVO;return true}
 const emax=b=>50+50*b.elv, eup=b=>30+30*b.elv, ELV=6;
 // イベントステージ：つよさは いまの すすみぐあいに あわせる
-function newEvt(e){const c=cur();ensure(c+2);const q=STAGE[Math.max(0,c-1)],b=newBattle(0);b.s={...q,...e,m:q.m*.85,ev:q.ev+.3,hp:Math.round(q.hp*.85),e:e.en,de:'none',get:null,boss:c>3?1:0};b.b=b.bmax=b.s.hp;b.boss=b.bossLeft=b.s.boss;b.evt=e;return b}
+function newEvt(e){const c=cur();ensure(c+2);const q=STAGE[Math.max(0,c-1)],b=newBattle(0);b.s={...q,...e,m:q.m*.85,ev:q.ev+.3,hp:Math.round(q.hp*.85),e:[...e.en,...STAGE[c].e.filter(k=>!e.en.includes(k))].slice(0,Math.min(MAXKIND,4+c)),de:'none',get:null,boss:c>3?1:0};b.b=b.bmax=b.s.hp;b.boss=b.bossLeft=b.s.boss;b.evt=e;return b}
 // たいせん：あいて(v)の チームを コンピューターが うごかす
 const powL=l=>(1+.12*(l-1))*(l>=EVO?1.25:1);
 function newVs(v){const b=newBattle(v.bg),L=v.even?()=>20:l=>l,mine=sv.team.map(k=>powL(L(lv(k)))),his=v.team.map(t=>powL(L(t[1]))),avg=x=>x.reduce((p,q)=>p+q,0)/x.length;
@@ -803,7 +945,7 @@ function step(b,dt){
   b.t+=dt;if(b.shake>0)b.shake-=dt;for(const f of b.fx)f.t+=dt;b.fx=b.fx.filter(f=>f.t<.7);if(b.end)return;
   b.en=Math.min(emax(b),b.en+dt*(6+3*b.elv));b.gauge=Math.min(1,b.gauge+dt/24);b.rush=Math.max(0,b.rush-dt);
   for(const k in b.cd)b.cd[k]-=dt;
-  if(b.vs)rival(b,dt);else{b.next-=dt;if(b.next<=0){const e=b.s.e[b.n*7%b.s.e.length];spawn(b,-1,'m_'+e,FOE[e],b.s.m);b.next=b.s.ev*(.75+((b.n*53)%50)/100)}}
+  if(b.vs)rival(b,dt);else{b.next-=dt;if(b.next<=0){if(!b.bag?.length)b.bag=[...b.s.e].sort(()=>Math.random()-.5);const e=b.bag.pop();spawn(b,-1,'m_'+e,FOE[e],b.s.m);b.next=b.s.ev*(.75+((b.n*53)%50)/100)}}
   if(b.bossLeft&&b.b<b.bmax*(b.bossLeft===2?.8:.5)){b.bossLeft--;const bk=bossOf(b,b.bossLeft);spawn(b,-1,bk,FOE[bk],b.s.m*.75);b.msg={t:b.t,n:FOE[bk].n};for(const u of b.u)if(u.side>0)u.kb=.25;b.shake=.5;ev('boss')}
   for(const u of b.u){
     u.hit-=dt;u.at-=dt;u.cool-=dt;
@@ -827,9 +969,9 @@ function step(b,dt){
 // ===== 6. バトル（見た目） =====
 const IMG={};const mk=(id,vb,w,h,s)=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${G(s)}</svg>`);IMG[id]=i};
 // 本格キャラと ボスの 絵は、つかう ときに よみこむ
-const need=k=>{if(!IMG[k]){const i=new Image();i.src=`img/${k}.webp`;IMG[k]=IMG[k+'+']=i}return IMG[k]}, spr=u=>{const i=IMG[u.evo?u.k+'+':u.k]||need(u.k);return i.complete&&i.naturalWidth?i:null};
+const need=k=>{if(!IMG[k]&&ART[k])mk(k,'-4 -4 128 120',384,360,ART[k]);if(!IMG[k]){const i=new Image();const q=k.replace('+','');i.src=`img/${q}.webp`;IMG[q]=IMG[q+'+']=i}return IMG[k]}, spr=u=>{const i=need(u.evo?u.k+'+':u.k);return i.complete&&i.naturalWidth?i:null};
 for(const k of NORMAL)ART[k+'+']=evo(k);
-for(const k in ART)mk(k,'-4 -4 128 120',384,360,ART[k]);for(const k in HATS)mk('h_'+k,'-3 -3 66 48',198,144,HATS[k]);for(const k in DECO)mk('d_'+k,'-3 -3 126 120',378,360,DECO[k]);
+for(const k in HATS)mk('h_'+k,'-3 -3 66 48',198,144,HATS[k]);for(const k in DECO)mk('d_'+k,'-3 -3 126 120',378,360,DECO[k]);
 mk('fort','0 0 150 200',450,600,FORT);mk('castle','-4 0 168 200',504,600,CASTLE);
 const cv=$('cv'),c=cv.getContext('2d');let sc=1,H=400,V=W,cam=0,bg=null; // V=見える はば（たて長の 画面では ズームする） cam=カメラの 位置
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -906,7 +1048,7 @@ cv.onpointerup=cv.onpointercancel=()=>{grab=null};
 let raf=0,last=0,paused=false,speed=1,ended=0;
 function start(i){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  B=i.vs?newVs(i.vs):i.evt?newEvt(i.evt):newBattle(i);for(const k of [...sv.team,...(B.vs?B.vs.team.map(t=>t[0]):[]),...(B.bossLeft>1?[bossOf(B,1)]:[]),...(B.bossLeft?[bossOf(B,0)]:[])])if(!IMG[k])need(k);$('foe').textContent=B.vs?B.vs.n:B.evt?B.evt.n+'の 城':'もやの城';B.fall=(B.evt||evNow())?.fall;B.hat=(B.evt||evNow())?.id;paused=false;ended=0;$('over').classList.remove('on');$('battle').classList.add('on');document.body.style.overflow='hidden';
+  B=i.vs?newVs(i.vs):i.evt?newEvt(i.evt):newBattle(i);for(const k of [...sv.team.map(k=>isEvo(k)||B.vs?k+'+':k),...B.s.e.map(k=>'m_'+k),...sv.team,...(B.vs?B.vs.team.map(t=>t[0]):[]),...(B.bossLeft>1?[bossOf(B,1)]:[]),...(B.bossLeft?[bossOf(B,0)]:[])])if(!IMG[k])need(k);$('foe').textContent=B.vs?B.vs.n:B.evt?B.evt.n+'の 城':'もやの城';B.fall=(B.evt||evNow())?.fall;B.hat=(B.evt||evNow())?.id;paused=false;ended=0;$('over').classList.remove('on');$('battle').classList.add('on');document.body.style.overflow='hidden';
   $('cards').innerHTML=[0,1,2,3,4,5,6].map(j=>{const k=sv.team[j];return k?`<button data-k="${k}" aria-label="${nm(k)} げんき${ALLY[k].cost}">${my(k)}<span class="nm">${ALLY[k].n}</span><span>${ALLY[k].cost}</span><i class="cd"></i></button>`:'<button disabled>あき</button>'}).join('')+'<button id="rush">せめろ！<i class="cd"></i></button>';
   $('rush').onclick=rush;hold=0;size();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function quit(){cancelAnimationFrame(raf);B=null;$('battle').classList.remove('on');$('over').classList.remove('on');document.body.style.overflow='';drawStages();drawVs();drawEvent();drawHub()}
