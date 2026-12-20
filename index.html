@@ -263,7 +263,7 @@ kbd{font:700 14px "Zen Maru Gothic",sans-serif;background:#fff;border:2px solid 
     <p>ほしは、クリアで 1つ。とりでを はんぶん いじょう まもると +1、はやく クリアすると もう +1。</p>
     <p>きのみは、なかまを つよくするか、ガチャを まわすかに つかえる。まよったら はじめは つよくする ほうが あんしん。</p>
     <p>てきは ぜんぶで 100しゅるい。ひとつの ステージに さいこう 10しゅるい でてくる。いろんな タイプの なかまを チームに 入れておこう。</p>
-    <p>ボスは とっても つよい。ボスが でる まえに げんきを ためて、あいしょうの いい なかまを そろえよう。</p>
+    <p>ボスは ものすごく つよい！ かてない ときは、まえの ステージで きのみを あつめて なかまを そだてよう。ボスが でる まえに げんきを ためて、あいしょうの いい なかまを そろえよう。</p>
     <p>「攻め玉」は、ステージ5から 先の クリアで もらえる。ボスの ステージなら たくさん！ レベル20を こえて つよくするのに つかうよ。</p>
     <p>たたかいが ながく なりそうなら、はやめに「げんきアップ」。げんきが はやく たまり、たくさん ためられる。</p>
     <p>せんじょうは よこに ながい。ゆびで ずらすと、とおくの ようすが 見えるよ。</p>
@@ -703,14 +703,14 @@ sora:{t:'sora',hp:65,atk:12,spd:48,rng:44,rate:.9},
 iwa:{t:'riku',hp:220,atk:16,spd:20,rng:46,rate:1.7},
 kurage:{t:'mizu',hp:110,atk:14,spd:26,rng:140,rate:1.8},
 kaze:{t:'sora',hp:110,atk:13,spd:84,rng:42,rate:.6},
-b_golem:{n:'岩巨人',t:'riku',hp:1960,atk:80,spd:14,rng:80,rate:2.2,area:1,big:2.5,boss:1},
-b_hana:{n:'おばけ大花',t:'mizu',hp:1520,atk:76,spd:14,rng:130,rate:1.9,area:1,big:2.5,boss:1},
-b_oogumo:{n:'大蜘蛛',t:'riku',hp:1400,atk:92,spd:26,rng:80,rate:1.6,area:1,big:2.5,boss:1},
-b_oni:{n:'赤鬼',t:'riku',hp:1700,atk:104,spd:18,rng:84,rate:2,area:1,big:2.5,boss:1},
-b_hydra:{n:'三つ首竜',t:'mizu',hp:1800,atk:88,spd:16,rng:110,rate:1.8,area:1,big:2.5,boss:1},
-b_yoroi:{n:'呪いの鎧武者',t:'sora',hp:1560,atk:108,spd:22,rng:92,rate:1.7,area:1,big:2.5,boss:1},
-b_honeryu:{n:'骸骨竜',t:'sora',hp:1640,atk:96,spd:18,rng:150,rate:2.1,area:1,big:2.5,boss:1},
-b_maou:{n:'もやの大魔王',t:null,hp:2300,atk:116,spd:16,rng:110,rate:2.1,area:1,big:2.5,boss:1},
+b_golem:{n:'岩巨人',t:'riku',hp:19600,atk:240,spd:14,rng:80,rate:2.2,area:1,big:2.5,boss:1},
+b_hana:{n:'おばけ大花',t:'mizu',hp:15200,atk:228,spd:14,rng:130,rate:1.9,area:1,big:2.5,boss:1},
+b_oogumo:{n:'大蜘蛛',t:'riku',hp:14000,atk:276,spd:26,rng:80,rate:1.6,area:1,big:2.5,boss:1},
+b_oni:{n:'赤鬼',t:'riku',hp:17000,atk:312,spd:18,rng:84,rate:2,area:1,big:2.5,boss:1},
+b_hydra:{n:'三つ首竜',t:'mizu',hp:18000,atk:264,spd:16,rng:110,rate:1.8,area:1,big:2.5,boss:1},
+b_yoroi:{n:'呪いの鎧武者',t:'sora',hp:15600,atk:324,spd:22,rng:92,rate:1.7,area:1,big:2.5,boss:1},
+b_honeryu:{n:'骸骨竜',t:'sora',hp:16400,atk:288,spd:18,rng:150,rate:2.1,area:1,big:2.5,boss:1},
+b_maou:{n:'もやの大魔王',t:null,hp:23000,atk:348,spd:16,rng:110,rate:2.1,area:1,big:2.5,boss:1},
 boss:{t:null,hp:750,atk:42,spd:18,rng:70,rate:1.9,area:1}
 };
 // m=てきの つよさ  ev=てきが 出る 間(秒)  hp=城の たいりょく
@@ -946,7 +946,7 @@ function step(b,dt){
   b.en=Math.min(emax(b),b.en+dt*(6+3*b.elv));b.gauge=Math.min(1,b.gauge+dt/24);b.rush=Math.max(0,b.rush-dt);
   for(const k in b.cd)b.cd[k]-=dt;
   if(b.vs)rival(b,dt);else{b.next-=dt;if(b.next<=0){if(!b.bag?.length)b.bag=[...b.s.e].sort(()=>Math.random()-.5);const e=b.bag.pop();spawn(b,-1,'m_'+e,FOE[e],b.s.m);b.next=b.s.ev*(.75+((b.n*53)%50)/100)}}
-  if(b.bossLeft&&b.b<b.bmax*(b.bossLeft===2?.8:.5)){b.bossLeft--;const bk=bossOf(b,b.bossLeft);spawn(b,-1,bk,FOE[bk],b.s.m*.75);b.msg={t:b.t,n:FOE[bk].n};for(const u of b.u)if(u.side>0)u.kb=.25;b.shake=.5;ev('boss')}
+  if(b.bossLeft&&b.b<b.bmax*(b.bossLeft===2?.8:.5)){b.bossLeft--;const bk=bossOf(b,b.bossLeft);const F0=FOE[bk],easy=b.evt?cur()<8:b.i===3;spawn(b,-1,bk,easy?{...F0,hp:F0.hp/2,atk:F0.atk/1.5}:F0,b.s.m*.75); /* はじめての ボスだけ 少し やさしい */b.msg={t:b.t,n:FOE[bk].n};for(const u of b.u)if(u.side>0)u.kb=.25;b.shake=.5;ev('boss')}
   for(const u of b.u){
     u.hit-=dt;u.at-=dt;u.cool-=dt;
     if(u.kb>0){u.kb-=dt;u.x=Math.max(AX+10,Math.min(BX-10,u.x-u.side*130*dt/u.big));continue}
@@ -1071,7 +1071,7 @@ function pause(){if(!B||B.end||paused)return;paused=true;box('<h2>おやすみ�
 function result(){
   const b=B,i=b.i;if(b.vs)return vsResult(b);if(b.evt)return evResult(b);
   if(b.end<0){const g=25+i*8;sv.nuts+=g;save();ev('lose');return box(`<h2>おしい！</h2><p>${NUT} ${g}こ もらった。なかまを つよくして もういちど！</p><div class="r"><button class="go" data-a="again">もういちど</button><button data-a="friends">つよくする</button><button data-a="out">ステージへ</button></div>`)}
-  const r=b.a/b.amax,par=Math.min(180,75+i*9),st=1+(r>.5)+(b.t<=par),first=!sv.stars[i],got=(first?80:60)+i*(first?25:15)+st*5,k=b.s.get;let nw='';
+  const r=b.a/b.amax,par=Math.min(180,75+i*9)+(b.s.boss?110:0),st=1+(r>.5)+(b.t<=par),first=!sv.stars[i],got=(first?80:60)+i*(first?25:15)+st*5,k=b.s.get;let nw='';
   sv.stars[i]=Math.max(sv.stars[i]||0,st);const bl=i<4?0:first?1+Math.floor(i/10)+(b.s.boss===2?3:b.s.boss?1:0):i>=9?1:0;const tk=first&&(i+1)%5===0?1:0;sv.nuts+=got;sv.balls+=bl;sv.tix+=tk;
   if(k&&!sv.own.includes(k)){sv.own.push(k);if(sv.team.length<7)sv.team.push(k);nw=`<div class="new">${pic(k)}<h3>${ALLY[k].n}が なかまに なった！</h3></div>`}
   else if(k&&first&&!over(k)){sv.lv[k]=lv(k)+1;nw=`<div class="new">${my(k)}<h3>${nm(k)}が レベル${lv(k)}に なった！</h3></div>`}
