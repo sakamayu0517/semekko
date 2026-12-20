@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>攻めっこ</title>
-<meta name="claude:search" content="攻めっこは、動物と想像上の生き物を出して、もやの城を攻めるブラウザゲームです。ホーム、ステージ、ガチャ、なかま図鑑、たいせん、イベント、あそびかたの8つの窓が1つのロビー画面から開き、バトル画面があります。無限に続くステージ、主役のカワセミとカワウソたち60ひきのなかまと、きのみで回すガチャ限定の幻獣40ひき、100体のノーマル敵と、赤鬼や骸骨竜など8体のボス（だいち・うみ・そらの3種類のガチャ）、りく・みず・そらの相性、攻め玉で上限なく続くレベルアップと進化、チームコードを送り合う対戦、毎日のプレゼント、ガチャチケット、クリスマスや入学式など季節のイベント、バトル中のげんきアップつき。黄色と赤のポップな見た目の、横から攻めるタワーオフェンス型ゲーム。">
+<meta name="claude:search" content="攻めっこは、動物と想像上の生き物を出して、もやの城を攻めるブラウザゲームです。ホーム、ステージ、ガチャ、なかま図鑑、たいせん、イベント、アイコン選び、あそびかたの8つの窓が1つのロビー画面から開き、バトル画面があります。無限に続くステージ、主役のカワセミとカワウソたち60ひきのなかまと、きのみで回すガチャ限定の幻獣60ひき、100体のノーマル敵と、赤鬼や骸骨竜など8体のボス（だいち・うみ・そらの3種類のガチャ）、りく・みず・そらの相性、攻め玉で上限なく続くレベルアップと進化、チームコードを送り合う対戦、毎日のプレゼント、ガチャチケット、クリスマスや入学式など季節のイベント、バトル中のげんきアップつき。黄色と赤のポップな見た目の、横から攻めるタワーオフェンス型ゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -37,13 +37,16 @@ nav{display:flex}
 nav a{color:var(--ink);text-decoration:none;min-height:44px;padding:0 11px;display:flex;align-items:center;border-radius:12px;font-size:15px;white-space:nowrap}
 nav a[aria-current]{background:var(--sun)}
 #nuts{display:flex;align-items:center;gap:6px;font-size:16px}
+#me{display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);font-size:14px;min-height:44px}#me .mn{max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{display:block;width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);background:var(--sun);overflow:hidden;flex:none}.ic svg{width:100%;height:100%}.ic.R{background:#c8d8ea}.ic.SR{background:#e4b8f8}.ic.SSR{background:linear-gradient(#fff0a0,#ff9a50)}.ic.EV{background:#9ae8d0}
+@media(max-width:480px){#me .mn{display:none}header .logo{font-size:20px}}
 #nuts{white-space:nowrap}#nuts svg{width:24px;flex:none}
 @media(max-width:560px){header nav{order:3;width:100%;justify-content:space-between}nav a{padding:0 6px;font-size:14px}nav a[href='#home']{display:none}nav a[href='#howto'] span{display:none}nav a[href='#howto']::after{content:'？'}}
 #nev{position:relative}#nev.dot::before{content:'';position:absolute;right:1px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #fff}
 @media(max-width:860px) and (min-width:561px){header .in{gap:0 6px}nav a{padding:0 7px;font-size:14px}}
 </style>
 <header id="top"><div class="in">
-  <a class="logo" href="#home">攻めっこ</a>
+  <a class="logo" href="#home">攻めっこ</a><a id="me" href="#profile" aria-label="アイコンを きめる"></a>
   
   <span id="nuts" aria-label="もっている きのみと 攻め玉と チケット"></span>
 </div></header>
@@ -251,6 +254,15 @@ kbd{font:700 14px "Zen Maru Gothic",sans-serif;background:#fff;border:2px solid 
 </section>
 <section class="view" id="v-daily"><div class="in page"><h2>まいにち プレゼント</h2><p class="lead" style="margin-bottom:0">1日 1かい もらえるよ。お休みしても、つぎは つづきから。</p><ol class="days" id="days"></ol><button class="go" id="dget"></button><p id="dmsg" role="status" style="margin:12px 0"></p></div>
 </section>
+
+<style>
+#mebig{display:flex;align-items:center;gap:18px;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px 18px;margin-bottom:20px;flex-wrap:wrap}#mebig .ic{width:104px;height:104px;border-width:4px}#mebig>div{flex:1 1 220px;display:grid;gap:6px}#mebig label{font-size:14px}#mebig input{font:inherit;color:var(--ink);background:var(--soft);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;width:100%}
+#icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}#icons button{border:0;background:none;padding:4px;flex-direction:column;gap:2px;font-size:13px;line-height:1.25;border-radius:16px}#icons .ic{width:64px;height:64px}#icons [aria-pressed=true]{background:var(--ink);color:#fff}#icons [aria-pressed=true] .ic{border-color:var(--red);box-shadow:0 0 0 3px #fff}
+#rivals h3{display:flex;align-items:center;gap:10px}
+</style>
+<section class="view" id="v-profile"><div class="in page"><h2>アイコンを きめる</h2><p class="lead">もっている なかまなら、だれでも アイコンに できるよ。たいせんの あいてにも 見えるよ。</p>
+  <div id="mebig"><span id="mepic"></span><div><label for="nick2">ニックネーム（ほんとうの 名前は かかないでね）</label><input id="nick2" maxlength="8" autocomplete="off" placeholder="れい：もりのくま"><p id="mmsg" role="status"></p></div></div>
+  <div id="icons"></div></div></section>
 
 <section class="view" id="v-howto">
   <div class="in page" style="padding-bottom:0"><h2>あそびかた</h2><div class="steps" id="steps"></div></div>
@@ -614,8 +626,8 @@ kawauso:{n:'カワウソ',e:'みずの ゆうしゃ カワウソ',t:'mizu',g:'�
 // やくわり: fast=はやい bal=バランス pow=力もち tank=まもり shot=とおく wave=とおく＋まとめて
 const ROLE={fast:{hp:.85,d:.85,spd:80,rng:44,rate:.75},bal:{hp:1,d:.72,spd:48,rng:46,rate:.9},pow:{hp:.85,d:1,spd:46,rng:50,rate:1.4},tank:{hp:1.55,d:.32,spd:27,rng:50,rate:1.6,area:1},shot:{hp:.6,d:.64,spd:42,rng:150,rate:1.3},wave:{hp:.85,d:.52,spd:40,rng:132,rate:1.7,area:1}};
 const IMAGI='carbuncle golem karakasa kooni mandora obake suraimu tsuchinoko yukidaruma'.split(' ');
-const addCh=(txt,rare)=>txt.trim().split('\n').forEach(l=>{const a=l.split('|'),[k,n,e,t]=a,q=rare?a[4]:0,[ro,co,d]=a.slice(rare?5:4),o=ROLE[ro],c0=q==='SSR'?co*.69:+co;
-  ALLY[k]={n,e,t,g:rare?'ガチャ':IMAGI.includes(k)?'そうぞう':'どうぶつ',hp:Math.round(4.3*c0*o.hp),atk:Math.round(.66*c0*o.d*o.rate),spd:o.spd,rng:o.rng+(rare?8:0),rate:o.rate,cost:+co,cd:q==='SSR'?35:+(co*.11).toFixed(1),d};
+const addCh=(txt,rare)=>txt.trim().split('\n').forEach(l=>{const a=l.split('|'),[k,n,e,t]=a,q=rare?a[4]:0,[ro,co,d]=a.slice(rare?5:4),o=ROLE[ro],co2=q==='R'?Math.round(co*.75):+co,c0=q==='SSR'?co*.69:co2; // レアは ノーマルと 同じ 計算・同じくらいの コスト
+  ALLY[k]={n,e,t,g:rare?'ガチャ':IMAGI.includes(k)?'そうぞう':'どうぶつ',hp:Math.round(4.3*c0*o.hp),atk:Math.round(.66*c0*o.d*o.rate),spd:o.spd,rng:o.rng+(rare&&q!=='R'?8:0),rate:o.rate,cost:co2,cd:q==='SSR'?35:+(co2*.11).toFixed(1),d};
   if(o.area)ALLY[k].area=1;if(q){ALLY[k].r=q;ALLY[k].big={R:1.3,SR:1.5,SSR:1.95}[q]}});
 addCh(`neko|ねこ|しのびねこ|riku|fast|20|そろり そろり…からの ダッシュ！
 kitsune|きつね|こがねぎつね|riku|fast|25|ふわふわ しっぽで バランスばつぐん。
@@ -690,10 +702,33 @@ genbu|玄武|真・玄武|mizu|SSR|tank|235|北を まもる 亀と 蛇。さい
 hyouryu|氷晶竜|真・氷晶竜|mizu|SSR|wave|250|いきを はくだけで すべてが こおりつく。
 ouryu|黄金竜|真・黄金竜|sora|SSR|wave|250|雲を よび、空を おさめる 金色の 竜。
 tenrou|天狼|真・天狼|sora|SSR|bal|240|星空から まいおりた つばさの ある 狼。`,true);
+// さいしょの レア 3びきも ノーマルなみに そろえる
+for(const [k,ro,co] of [['ginrou','fast',38],['yoroigame','tank',48],['yogarasu','shot',40]]){const o=ROLE[ro];Object.assign(ALLY[k],{hp:Math.round(4.3*co*o.hp),atk:Math.round(.66*co*o.d*o.rate),spd:o.spd,rng:o.rng,rate:o.rate,cost:co,cd:+(co*.11).toFixed(1)})}
+// 3かいめの ついか（番号が ずれないよう かならず いちばん 下に 足す）
+addCh(`haiguma|灰熊|真・灰熊|riku|R|pow|60|森で いちばんの ちからじまん。
+kuroma|黒馬|真・黒馬|riku|R|fast|54|銀の たてがみを なびかせて 夜を かける。
+oojika|大鹿|真・大鹿|riku|R|bal|56|森の 葉を まとった りっぱな つの。
+umigame|海亀|真・海亀|mizu|R|tank|58|さんごの はえた こうらで 海を わたる。
+shirowani|白鰐|真・白鰐|mizu|R|pow|60|めったに 会えない 白い ワニ。
+akataka|赤鷹|真・赤鷹|sora|R|fast|52|夕やけ色の つばさで きゅうこうか。
+chafukurou|森梟|真・森梟|sora|R|shot|54|ほしあかりの 森を 見まもる。
+kurojishi|黒獅子|真・黒獅子|riku|SR|pow|106|紫の たてがみが もえる 夜の 王者。
+mougyuu|猛牛|真・猛牛|riku|SR|bal|104|地めんを けって まっすぐ とっしん。
+mammoth|巨象マンモス|真・巨象マンモス|riku|SR|tank|108|氷の 時代から きた 毛むくじゃらの 巨体。
+shachi|鯱|真・鯱|mizu|SR|fast|104|海で いちばん かしこい ハンター。
+kaiba|海馬将軍|真・海馬将軍|mizu|SR|shot|100|あわの たまを うちだす 海の 将軍。
+yokuryuu|翼竜|真・翼竜|sora|SR|shot|102|大むかしの 空を とんでいた 竜。
+tonbo|翠蜻蛉|真・翠蜻蛉|sora|SR|fast|98|みどりに かがやく 空の はやわざ師。
+kirinju|麒麟|真・麒麟|riku|SSR|bal|245|へいわな 時にだけ あらわれる めでたい 神獣。
+jiryuu|地竜王|真・地竜王|riku|SSR|tank|240|せなかに 水晶を もつ 大地の 竜。
+hyourou|氷狼王|真・氷狼王|mizu|SSR|pow|240|氷の けっしょうを せおう 北の 王。
+hakugei|白鯨|真・白鯨|mizu|SSR|wave|250|海より ふるい 白い 巨体。しおふきが 嵐に なる。
+guren|紅蓮竜|真・紅蓮竜|sora|SSR|wave|250|まっかな ほのおを はく 火山の 竜。
+souen|蒼炎鳥|真・蒼炎鳥|sora|SSR|shot|240|青い ほのおで もえつづける 伝説の 鳥。`,true);
 const MAIN=['kawasemi','kawauso'], KEYS=Object.keys(ALLY), SHOW=[...MAIN,...KEYS.filter(k=>!MAIN.includes(k))], NORMAL=KEYS.filter(k=>!ALLY[k].r), RARE=KEYS.filter(k=>ALLY[k].r);
 // ガチャの かくりつ(%)  PITY=この かいすう いないに かならず「でんせつ」
 const BOSS=['b_golem','b_hana','b_oogumo','b_oni','b_hydra','b_yoroi','b_honeryu','b_maou'];
-const RATE={SSR:5,SR:15,R:30,N:50}, rar=k=>ALLY[k].r||'N', RNAME={N:'ノーマル',R:'レア',SR:'げきレア',SSR:'でんせつ',EV:'げんてい'}, RATE_ALL={SSR:5,EV:5,SR:15,R:30,N:45}, PITY=40, ONE=100, TEN=900;
+const RATE={SSR:2,SR:8,R:25,N:65}, rar=k=>ALLY[k].r||'N', RNAME={N:'ノーマル',R:'レア',SR:'げきレア',SSR:'でんせつ',EV:'げんてい'}, RATE_ALL={SSR:3,EV:3,SR:10,R:25,N:59}, PITY=60, ONE=200, TEN=1800;
 // ガチャの しゅるい（でる キャラは タイプで わかれる。top=まんなか・左・右に かざる キャラ）
 const GACHA={riku:{n:'だいちガチャ',d:'大地を かける けものたち',top:['raiko','shishiou','kyubi']},mizu:{n:'うみガチャ',d:'海と 氷の 幻獣たち',top:['kairyujin','sameou','hyoukaku']},sora:{n:'そらガチャ',d:'大空を まう 幻獣たち',top:['griffon','kokuenryu','suzaku']},all:{n:'オールガチャ',d:'ぜんぶの なかまが でる、年に 1どの おまつり',top:['kyubi','kokuenryu','kairyujin']}};
 const FOE={
@@ -703,14 +738,14 @@ sora:{t:'sora',hp:65,atk:12,spd:48,rng:44,rate:.9},
 iwa:{t:'riku',hp:220,atk:16,spd:20,rng:46,rate:1.7},
 kurage:{t:'mizu',hp:110,atk:14,spd:26,rng:140,rate:1.8},
 kaze:{t:'sora',hp:110,atk:13,spd:84,rng:42,rate:.6},
-b_golem:{n:'岩巨人',t:'riku',hp:19600,atk:240,spd:14,rng:80,rate:2.2,area:1,big:2.5,boss:1},
-b_hana:{n:'おばけ大花',t:'mizu',hp:15200,atk:228,spd:14,rng:130,rate:1.9,area:1,big:2.5,boss:1},
-b_oogumo:{n:'大蜘蛛',t:'riku',hp:14000,atk:276,spd:26,rng:80,rate:1.6,area:1,big:2.5,boss:1},
-b_oni:{n:'赤鬼',t:'riku',hp:17000,atk:312,spd:18,rng:84,rate:2,area:1,big:2.5,boss:1},
-b_hydra:{n:'三つ首竜',t:'mizu',hp:18000,atk:264,spd:16,rng:110,rate:1.8,area:1,big:2.5,boss:1},
-b_yoroi:{n:'呪いの鎧武者',t:'sora',hp:15600,atk:324,spd:22,rng:92,rate:1.7,area:1,big:2.5,boss:1},
-b_honeryu:{n:'骸骨竜',t:'sora',hp:16400,atk:288,spd:18,rng:150,rate:2.1,area:1,big:2.5,boss:1},
-b_maou:{n:'もやの大魔王',t:null,hp:23000,atk:348,spd:16,rng:110,rate:2.1,area:1,big:2.5,boss:1},
+b_golem:{n:'岩巨人',t:'riku',hp:39200,atk:240,spd:14,rng:80,rate:2.2,area:1,big:2.5,boss:1},
+b_hana:{n:'おばけ大花',t:'mizu',hp:30400,atk:228,spd:14,rng:130,rate:1.9,area:1,big:2.5,boss:1},
+b_oogumo:{n:'大蜘蛛',t:'riku',hp:28000,atk:276,spd:26,rng:80,rate:1.6,area:1,big:2.5,boss:1},
+b_oni:{n:'赤鬼',t:'riku',hp:34000,atk:312,spd:18,rng:84,rate:2,area:1,big:2.5,boss:1},
+b_hydra:{n:'三つ首竜',t:'mizu',hp:36000,atk:264,spd:16,rng:110,rate:1.8,area:1,big:2.5,boss:1},
+b_yoroi:{n:'呪いの鎧武者',t:'sora',hp:31200,atk:324,spd:22,rng:92,rate:1.7,area:1,big:2.5,boss:1},
+b_honeryu:{n:'骸骨竜',t:'sora',hp:32800,atk:288,spd:18,rng:150,rate:2.1,area:1,big:2.5,boss:1},
+b_maou:{n:'もやの大魔王',t:null,hp:46000,atk:348,spd:16,rng:110,rate:2.1,area:1,big:2.5,boss:1},
 boss:{t:null,hp:750,atk:42,spd:18,rng:70,rate:1.9,area:1}
 };
 // m=てきの つよさ  ev=てきが 出る 間(秒)  hp=城の たいりょく
@@ -781,7 +816,7 @@ function getCh(k){if(!sv.own.includes(k)){sv.own.push(k);if(sv.team.length<7)sv.
 const prize=p=>[p.nuts&&`${NUT}${p.nuts}`,p.tix&&`${TICK}${p.tix}`,p.balls&&`${BALL}${p.balls}`,p.ch&&ALLY[p.ch].n].filter(Boolean).join(' ');
 
 // ===== 3. セーブ（この ブラウザの 中だけ） =====
-const KEY='semekko-save-1', fresh=()=>({nuts:0,stars:[],lv:{},own:['kawasemi','kawauso','rabbit','dog','penguin'],team:['kawasemi','kawauso','rabbit','dog','penguin'],mute:false,name:'',rivals:[],vwin:0,pity:0,pulls:0,balls:0,tix:0,daily:{d:'',n:0},ev:{},gfree:{}});
+const KEY='semekko-save-1', fresh=()=>({nuts:0,stars:[],lv:{},own:['kawasemi','kawauso','rabbit','dog','penguin'],team:['kawasemi','kawauso','rabbit','dog','penguin'],mute:false,name:'',icon:'kawauso',rivals:[],vwin:0,pity:0,pulls:0,balls:0,tix:0,daily:{d:'',n:0},ev:{},gfree:{}});
 let sv=fresh();
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.own))sv={...sv,...o};STAGE.forEach((s,i)=>{if(sv.stars[i]&&s.get&&!sv.own.includes(s.get))sv.own.push(s.get)});for(const k of MAIN)if(!sv.own.includes(k)){sv.own.push(k);if(sv.team.length<7)sv.team.push(k)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
@@ -819,6 +854,7 @@ function drawHome(){
 const LINE={kawasemi:['いっちばんのりだ〜！','空から 見ると、もやの城が よく見えるよ！','カワウソくん、つぎは どこを 攻める？','あいしょうを かんがえて チームを つくろう！'],kawauso:['この 貝は わたさないぞ〜','おなかが すいた… お魚 たべたいな','げんきアップは はやめが おとく だよ！','みんなで 攻めれば こわくない！']};
 function hint(){const e=evNow(),c=cur();return canDaily()?['kawauso','きょうの プレゼントが とどいてるよ！']:allDay()?['kawasemi','オールガチャ 開催中！ みんな でるよ！']:e&&!evSt(e).g?['kawasemi',e.n+'の プレゼントを もらおう！']:['kawasemi',`ステージ${c+1}を 攻めよう！`]}
 const speak=([k,t])=>{$('say').textContent=`${ALLY[k].n}「${t}」`};
+const ic=(k,l=lv(k))=>{const ok=ALLY[k]?k:'kawauso';return `<span class="ic ${rar(ok)}">${pic(l>=EVO?ok+'+':ok)}</span>`};
 const ICON={map:`<path d="M10 24l32-12 36 12 32-12v84l-32 12-36-12-32 12z" fill="#b8e08a"/><path d="M42 12v84M78 24v84" fill="none"/><path d="M24 80q20-30 40-10t36-30" fill="none" stroke="${RED}" stroke-dasharray="1 11" stroke-width="7"/><path d="M92 46V14l18 8-18 8" fill="${RED}"/>`,sword:`<path d="M20 12l56 62-10 10L8 24zM100 12L44 74l10 10 58-60z" fill="#e4ecf6"/><path d="M60 92l26-26 8 8-26 26zM60 92L34 66l-8 8 26 26z" fill="#ffd43b"/><path d="M84 84l20 20M36 84l-20 20" stroke-width="12"/>`,gift:`<path d="M14 48h92v60H14z" fill="#12a5bd"/><path d="M6 30h108v22H6z" fill="#4fd0e4"/><path d="M50 30h20v78H50z" fill="#ffd43b"/><path d="M60 30Q20 30 28 12q12-12 32 18 20-30 32-18 8 18-32 18z" fill="${RED}"/>`,help:`<path d="M10 20q26-12 50 4 24-16 50-4v78q-26-12-50 4-24-16-50-4z" fill="#fff4d8"/><path d="M60 24v78" fill="none"/><path d="M24 42h22M24 58h22M74 42h22M74 58h22M74 74h14" stroke="#b09a70"/>`,snd:`<path d="M14 44h22l30-26v84L36 76H14z" fill="#ffd43b"/><path d="M82 40q14 20 0 40M96 28q24 32 0 64" fill="none" stroke="${RED}" stroke-width="8"/>`,mute:`<path d="M14 44h22l30-26v84L36 76H14z" fill="#d8d0e0"/><path d="M82 46l26 28M108 46L82 74" stroke-width="8"/>`};
 const ico=k=>`<svg viewBox="-2 -2 124 120" aria-hidden="true">${G(ICON[k])}</svg>`;
 function drawHub(){const e=evNow(),x=e||evNext(),c=cur();drawHome();if(e)dress(e);$('hub').style.background=e?`color-mix(in srgb, ${e.gr} 90%, ${INK})`:'';speak(hint());
@@ -891,7 +927,7 @@ function drawHow(){
   const n=(k,x,y,t,c)=>`<g transform="translate(${x} ${y})">${G(ART[k])}</g><rect x="${x+18}" y="${y+114}" width="84" height="32" rx="16" fill="${c}"/><text x="${x+60}" y="${y+136}" text-anchor="middle" fill="#fff" font-size="18">${t}</text>`;
   $('tri').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l10 5-10 5z" fill="${RED}"/></marker></defs><g fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" marker-end="url(#ah)"><path d="M310 90Q385 120 400 200" marker-end="url(#ah)"/><path d="M325 320H160" marker-end="url(#ah)"/><path d="M78 205Q95 120 168 92" marker-end="url(#ah)"/></g>${n('dog',180,4,'りく','#a8500c')}${n('penguin',340,226,'みず','#0b6f9c')}${n('owl',20,226,'そら','#6a45c9')}`;
 }
-function nuts(){$('nuts').innerHTML=NUT+sv.nuts+' '+BALL+sv.balls+' '+TICK+sv.tix}
+function nuts(){$('me').innerHTML=ic(sv.icon)+`<span class="mn">${esc(sv.name||'なまえ')}</span>`;$('nuts').innerHTML=NUT+sv.nuts+' '+BALL+sv.balls+' '+TICK+sv.tix}
 function drawEvent(){const e=evNow(),x=e||evNext(),st=e?evSt(e):{n:0,g:0};
   $('evbox').style.background=`radial-gradient(ellipse at 70% 40%,${x.c[0]},${x.c[1]})`;
   $('evbox').innerHTML=`<div class="in"><div><h2>${x.n}${e?'イベント':''}</h2><span class="when">${e?'':'つぎの イベント '}${jp(x.a)}〜${jp(x.b)}</span><p>${x.d}</p>${e?`<div class="acts2"><button class="go" id="evgo">イベントステージ</button><button id="evgift" ${st.g?'disabled':''}>${st.g?'プレゼントは もらったよ':`プレゼント ${TICK}3`}</button></div><p style="margin-bottom:8px">クリア ${st.n}かい</p>`:'<p style="margin:14px 0 8px">はじまったら もらえる もの</p>'}<ol class="track">${evPrize(x).map(([n,p])=>`<li class="${st.n>=n?'ok':''}"><b>${n}かい</b><span>${prize(p)}</span></li>`).join('')}</ol></div><div class="art">${x.ch?pic(x.ch)+`<p style="text-align:center"><span class="rr EV">げんてい</span> ${ALLY[x.ch].n}</p>`:hat(x.id)}</div></div>`;
@@ -906,11 +942,11 @@ function evResult(b){const e=b.evt,st=evSt(e);if(b.end<0){sv.nuts+=20;save();ev(
   box(`<h2>${e.n} クリア！</h2><p>${NUT} ${g}こ もらった！（${st.n}かいめ）</p>${p?`<div class="new">${p.ch?my(p.ch):''}<h3>${p.ch?m:prize(p)+' ゲット！'}</h3></div>`:''}${nx?`<p>あと ${nx[0]-st.n}かいで ${prize(nx[1])}</p>`:''}<div class="r"><button class="go" data-a="again">もういちど</button><button data-a="out">もどる</button></div>`)}
 function route(){
   theme();
-  let h=location.hash.slice(1);if(!['home','stages','gacha','friends','versus','event','daily','howto'].includes(h))h='home';
+  let h=location.hash.slice(1);if(!['home','stages','gacha','friends','versus','event','daily','profile','howto'].includes(h))h='home';
   if(B)quit();
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(h==='stages')drawStages();if(h==='gacha')drawGacha();if(h==='versus')drawVs();if(h==='event'||h==='daily')drawEvent();drawHub();document.body.classList.toggle('open',h!=='home');$('det').classList.remove('on');$('v-'+h).scrollTop=0;if(h!=='home')$('close').focus({preventScroll:true});if(h==='friends'){$('note').textContent='';drawFriends()}nuts();scrollTo(0,0);
+  if(h==='stages')drawStages();if(h==='gacha')drawGacha();if(h==='versus')drawVs();if(h==='event'||h==='daily')drawEvent();if(h==='profile')drawMe();drawHub();document.body.classList.toggle('open',h!=='home');$('det').classList.remove('on');$('v-'+h).scrollTop=0;if(h!=='home')$('close').focus({preventScroll:true});if(h==='friends'){$('note').textContent='';drawFriends()}nuts();scrollTo(0,0);
 }
 
 // ===== 5. バトル（計算） =====
@@ -1071,7 +1107,7 @@ function pause(){if(!B||B.end||paused)return;paused=true;box('<h2>おやすみ�
 function result(){
   const b=B,i=b.i;if(b.vs)return vsResult(b);if(b.evt)return evResult(b);
   if(b.end<0){const g=25+i*8;sv.nuts+=g;save();ev('lose');return box(`<h2>おしい！</h2><p>${NUT} ${g}こ もらった。なかまを つよくして もういちど！</p><div class="r"><button class="go" data-a="again">もういちど</button><button data-a="friends">つよくする</button><button data-a="out">ステージへ</button></div>`)}
-  const r=b.a/b.amax,par=Math.min(180,75+i*9)+(b.s.boss?110:0),st=1+(r>.5)+(b.t<=par),first=!sv.stars[i],got=(first?80:60)+i*(first?25:15)+st*5,k=b.s.get;let nw='';
+  const r=b.a/b.amax,par=Math.min(180,75+i*9)+(b.s.boss?160:0),st=1+(r>.5)+(b.t<=par),first=!sv.stars[i],got=(first?80:60)+i*(first?25:15)+st*5,k=b.s.get;let nw='';
   sv.stars[i]=Math.max(sv.stars[i]||0,st);const bl=i<4?0:first?1+Math.floor(i/10)+(b.s.boss===2?3:b.s.boss?1:0):i>=9?1:0;const tk=first&&(i+1)%5===0?1:0;sv.nuts+=got;sv.balls+=bl;sv.tix+=tk;
   if(k&&!sv.own.includes(k)){sv.own.push(k);if(sv.team.length<7)sv.team.push(k);nw=`<div class="new">${pic(k)}<h3>${ALLY[k].n}が なかまに なった！</h3></div>`}
   else if(k&&first&&!over(k)){sv.lv[k]=lv(k)+1;nw=`<div class="new">${my(k)}<h3>${nm(k)}が レベル${lv(k)}に なった！</h3></div>`}
@@ -1081,16 +1117,19 @@ function result(){
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const sum=t=>[...t].reduce((p,c)=>(p*31+c.codePointAt(0))%997,7).toString(36);
 // コード＝ SMK + (名前|キャラ番号.レベル,…|たしかめ)。キャラを ふやす ときは ALLY の いちばん うしろに 足すこと
-function encode(){const t=(sv.name||'ななし')+'|'+sv.team.map(k=>KEYS.indexOf(k)+'.'+lv(k)).join(','),u=new TextEncoder().encode(t+'|'+sum(t));return 'SMK'+btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function encode(){const t=(sv.name||'ななし')+'|'+sv.team.map(k=>KEYS.indexOf(k)+'.'+lv(k)).join(',')+';'+KEYS.indexOf(sv.icon),u=new TextEncoder().encode(t+'|'+sum(t));return 'SMK'+btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decode(x){try{const m=x.match(/SMK([\w-]+)/);if(!m)return null;const d=new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))),i=d.lastIndexOf('|'),t=d.slice(0,i);if(sum(t)!==d.slice(i+1))return null;
-  const j=t.lastIndexOf('|'),team=t.slice(j+1).split(',').map(z=>z.split('.').map(Number)).map(([a,l])=>[KEYS[a],l]);
+  const j=t.lastIndexOf('|'),[tm,ii]=t.slice(j+1).split(';'),icon=KEYS[+ii],team=tm.split(',').map(z=>z.split('.').map(Number)).map(([a,l])=>[KEYS[a],l]);
   if(!team.length||team.length>7||new Set(team.map(z=>z[0])).size!==team.length||team.some(([k,l])=>!k||!Number.isInteger(l)||l<1||l>9999))return null;
-  return {n:[...t.slice(0,j)].slice(0,8).join('')||'ななし',team}}catch(e){return null}}
+  return {n:[...t.slice(0,j)].slice(0,8).join('')||'ななし',team,icon:icon||team[0]?.[0]}}catch(e){return null}}
 const PRAC=[{n:'れんしゅう くん',team:[['dog',3],['rabbit',3],['penguin',3],['owl',3],['elephant',3]]},{n:'幻獣つかい',team:[['ginrou',20],['dog',20],['hyoukaku',20],['griffon',20],['kokuenryu',20],['shishiou',20],['sameou',20]]}];
 const mini=t=>`<div class="mini">${t.map(([k,l])=>`<div>${pic(l>=EVO?k+'+':k)}Lv${l}</div>`).join('')}</div>`;
 function drawVs(){if(document.activeElement!==$('nick'))$('nick').value=sv.name;$('vmy').outerHTML=mini(sv.team.map(k=>[k,lv(k)])).replace('class="mini"','class="mini" id="vmy"');$('code').textContent=encode();
-  $('rivals').innerHTML=[...sv.rivals.map((v,i)=>[v,i]),...PRAC.map((v,i)=>[v,'p'+i])].map(([v,i])=>`<div><h3>${esc(v.n)}</h3>${mini(v.team)}<div class="r"><button class="go" data-v="${i}">たたかう</button>${v.w||v.l?`<span>${v.w||0}しょう ${v.l||0}はい</span>`:''}${typeof i==='number'?`<button class="del" data-del="${i}" aria-label="${esc(v.n)}を けす">けす</button>`:''}</div></div>`).join('')}
-$('nick').oninput=()=>{sv.name=$('nick').value.replace(/[|\n]/g,'').trim();save();$('code').textContent=encode()};
+  $('rivals').innerHTML=[...sv.rivals.map((v,i)=>[v,i]),...PRAC.map((v,i)=>[v,'p'+i])].map(([v,i])=>`<div><h3>${ic(v.icon||v.team[0][0],1)}${esc(v.n)}</h3>${mini(v.team)}<div class="r"><button class="go" data-v="${i}">たたかう</button>${v.w||v.l?`<span>${v.w||0}しょう ${v.l||0}はい</span>`:''}${typeof i==='number'?`<button class="del" data-del="${i}" aria-label="${esc(v.n)}を けす">けす</button>`:''}</div></div>`).join('')}
+const setName=v=>{sv.name=v.replace(/[|\n]/g,'').trim();save();$('code').textContent=encode();nuts()};
+$('nick').oninput=()=>setName($('nick').value);$('nick2').oninput=()=>setName($('nick2').value);
+function drawMe(){if(document.activeElement!==$('nick2'))$('nick2').value=sv.name;$('mepic').innerHTML=ic(sv.icon);$('icons').innerHTML=SHOW.filter(k=>sv.own.includes(k)).map(k=>`<button data-i="${k}" aria-pressed="${k===sv.icon}">${ic(k)}${nm(k)}</button>`).join('')}
+$('icons').onclick=e=>{const k=e.target.closest('[data-i]')?.dataset.i;if(!k)return;sv.icon=k;save();drawMe();nuts();$('mmsg').textContent=`アイコンを「${nm(k)}」に したよ！`;$('icons').querySelector(`[data-i=${k}]`).focus({preventScroll:true})};
 $('copy').onclick=async()=>{const t='攻めっこ たいせんコード（'+(sv.name||'ななし')+'）\n'+encode();try{await navigator.clipboard.writeText(t);$('cmsg').textContent='コピーしたよ！ LINEなどに はりつけて おくってね。'}catch(e){getSelection().selectAllChildren($('code'));$('cmsg').textContent='コードを えらんだよ。ながおしで コピーしてね。'}};
 $('addr').onclick=()=>{const v=decode($('paste').value);if(!v){$('amsg').textContent='コードが よめなかったよ。ぜんぶ コピーできているか 見てね。';return}
   const o=sv.rivals.findIndex(q=>q.n===v.n);if(o>=0){v.w=sv.rivals[o].w;v.l=sv.rivals[o].l;sv.rivals.splice(o,1)}sv.rivals.unshift(v);sv.rivals=sv.rivals.slice(0,20);save();$('paste').value='';$('amsg').textContent=`「${v.n}」を とうろくしたよ！ 下から たたかえるよ。`;drawVs()};
